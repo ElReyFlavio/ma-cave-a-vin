@@ -36,16 +36,8 @@ header h1 {
   font-family:Georgia,serif;
   font-size:27px;
 }
-header p {
-  margin:0;
-  color:#d5dfd8;
-  font-size:13px;
-}
-main {
-  max-width:1100px;
-  margin:auto;
-  padding:18px;
-}
+header p {margin:0;color:#d5dfd8;font-size:13px}
+main {max-width:1100px;margin:auto;padding:18px}
 .card {
   background:var(--surface);
   border:1px solid var(--border);
@@ -60,20 +52,11 @@ h3 {font-size:16px;margin:0 0 8px}
   grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
   gap:12px;
 }
-.stat {
-  background:#f0eee6;
-  border-radius:12px;
-  padding:15px;
-}
+.stat {background:#f0eee6;border-radius:12px;padding:15px}
 .stat strong {
-  display:block;
-  font-size:26px;
-  color:var(--green);
+  display:block;font-size:26px;color:var(--green);
 }
-.stat span {
-  color:var(--muted);
-  font-size:12px;
-}
+.stat span {color:var(--muted);font-size:12px}
 button {
   background:var(--green);
   color:white;
@@ -85,11 +68,10 @@ button {
 }
 button:hover {background:var(--green2)}
 button:disabled {opacity:.5;cursor:wait}
-button.secondary {
-  background:#e9e5db;
-  color:var(--green);
-}
+button.secondary {background:#e9e5db;color:var(--green)}
 button.secondary:hover {background:#ded8ca}
+button.danger {background:#a84438}
+button.danger:hover {background:#87352c}
 input,textarea,select {
   width:100%;
   padding:11px;
@@ -99,15 +81,9 @@ input,textarea,select {
   font:inherit;
   margin:5px 0 12px;
 }
-label {
-  font-size:13px;
-  font-weight:bold;
-}
-.muted {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.5;
-}
+label {font-size:13px;font-weight:bold}
+textarea {resize:vertical}
+.muted {color:var(--muted);font-size:13px;line-height:1.5}
 .hidden {display:none!important}
 .tabs {
   display:flex;
@@ -115,14 +91,8 @@ label {
   overflow-x:auto;
   padding:4px 0 14px;
 }
-.tabs button {
-  white-space:nowrap;
-  flex-shrink:0;
-}
-.tabs button.active {
-  background:var(--gold);
-  color:#241d12;
-}
+.tabs button {white-space:nowrap;flex-shrink:0}
+.tabs button.active {background:var(--gold);color:#241d12}
 .cave-grid {
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
@@ -139,26 +109,15 @@ label {
 .cave-card:hover {
   border-color:var(--gold);
   transform:translateY(-2px);
-  box-shadow:0 5px 16px #0000000c;
 }
-.cave-icon {
-  font-size:35px;
-  margin-bottom:12px;
-}
+.cave-icon {font-size:35px;margin-bottom:12px}
 .cave-card h3 {
   color:var(--green);
   font-family:Georgia,serif;
   font-size:19px;
 }
-.cave-card p {
-  color:var(--muted);
-  font-size:13px;
-  min-height:20px;
-}
-.cave-card button {
-  width:100%;
-  margin-top:10px;
-}
+.cave-card p {color:var(--muted);font-size:13px;min-height:20px}
+.cave-card button {width:100%;margin-top:10px}
 .add-card {
   border:2px dashed #c9c1b2;
   background:#faf8f2;
@@ -175,7 +134,6 @@ label {
   justify-content:center;
   gap:10px;
 }
-.add-card:hover {border-color:var(--gold)}
 .add-card span {font-size:32px}
 .topline {
   display:flex;
@@ -184,12 +142,6 @@ label {
   gap:10px;
   flex-wrap:wrap;
 }
-#message,#loginMessage {
-  margin-top:10px;
-  font-size:13px;
-}
-.success {color:#287747}
-.error {color:#b43e32}
 .section-title {
   color:var(--green);
   font-family:Georgia,serif;
@@ -201,6 +153,69 @@ label {
   color:var(--muted);
 }
 .empty-icon {font-size:38px;margin-bottom:12px}
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 14px;
+}
+.full {grid-column:1/-1}
+.wine-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:14px;
+}
+.wine-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
+  overflow:hidden;
+}
+.wine-photo {
+  width:100%;
+  height:190px;
+  object-fit:cover;
+  background:#eee9dd;
+  display:block;
+}
+.wine-no-photo {
+  height:120px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#eee9dd;
+  font-size:42px;
+}
+.wine-content {padding:15px}
+.wine-content h3 {
+  color:var(--green);
+  font-family:Georgia,serif;
+  font-size:19px;
+}
+.wine-details {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin:9px 0 13px;
+}
+.wine-actions {display:flex;gap:8px;flex-wrap:wrap}
+.wine-actions button {flex:1}
+#message,#loginMessage {margin-top:10px;font-size:13px}
+.success {color:#287747}
+.error {color:#b43e32}
+.photo-preview {
+  width:100%;
+  max-width:240px;
+  max-height:220px;
+  object-fit:contain;
+  border-radius:10px;
+  margin:8px 0;
+  background:#eee9dd;
+}
+.form-actions {display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:550px) {
+  .form-grid {grid-template-columns:1fr}
+  .full {grid-column:auto}
+}
 @media(min-width:700px) {
   main {padding:28px}
   header {padding:28px max(24px,calc((100% - 1060px)/2))}
@@ -221,21 +236,17 @@ label {
 <section id="login" class="card">
   <h2>Connexion à votre cave</h2>
   <p class="muted">Connectez-vous avec votre compte personnel.</p>
-
   <label>Adresse e-mail</label>
   <input id="email" type="email" placeholder="votre@email.fr">
-
   <label>Mot de passe</label>
   <input id="password" type="password" placeholder="Votre mot de passe">
-
   <button id="loginBtn" onclick="login()">Se connecter</button>
   <div id="loginMessage" class="muted"></div>
 </section>
 
-<!-- APPLICATION -->
 <section id="app" class="hidden">
 
-  <!-- BARRE UTILISATEUR -->
+  <!-- UTILISATEUR -->
   <div class="card">
     <div class="topline">
       <div>
@@ -248,7 +259,6 @@ label {
 
   <!-- SELECTION DES CAVES -->
   <section id="caveSelection">
-
     <div class="card">
       <h2 class="section-title">Mes caves</h2>
       <p class="muted">
@@ -263,38 +273,30 @@ label {
 
     <div class="card hidden" id="newCaveForm">
       <h2>Créer une nouvelle cave</h2>
-
       <label>Nom de la cave *</label>
       <input id="newCaveName" placeholder="Exemple : Cave principale">
-
       <label>Description</label>
       <textarea id="newCaveDescription" rows="3"
-        placeholder="Exemple : Cave située dans le garage..."></textarea>
-
+        placeholder="Description de la cave..."></textarea>
       <div class="topline">
         <button id="createCaveBtn" onclick="createCave()">Créer la cave</button>
         <button class="secondary" onclick="toggleNewCave()">Annuler</button>
       </div>
-
       <div id="message"></div>
     </div>
-
   </section>
 
-  <!-- ESPACE D'UNE CAVE -->
+  <!-- ESPACE DE LA CAVE -->
   <section id="caveWorkspace" class="hidden">
 
     <div class="card">
       <div class="topline">
         <div>
           <p class="muted">Vous êtes actuellement dans :</p>
-          <h2 class="section-title" id="selectedCaveName">Ma cave</h2>
+          <h2 class="section-title" id="selectedCaveName"></h2>
           <p class="muted" id="selectedCaveDescription"></p>
         </div>
-
-        <button class="secondary" onclick="backToCaves()">
-          ← Changer de cave
-        </button>
+        <button class="secondary" onclick="backToCaves()">← Changer de cave</button>
       </div>
     </div>
 
@@ -312,155 +314,209 @@ label {
 
     <!-- TABLEAU DE BORD -->
     <section id="dashboard" class="tab">
-
       <div class="card">
         <h2>Vue d'ensemble de cette cave</h2>
-
         <div class="grid">
-          <div class="stat">
-            <strong id="wineCount">0</strong>
-            <span>Références de vins</span>
-          </div>
-
-          <div class="stat">
-            <strong id="bottleCount">0</strong>
-            <span>Bouteilles individualisées</span>
-          </div>
-
-          <div class="stat">
-            <strong id="lotCount">0</strong>
-            <span>Lots d'achat</span>
-          </div>
-
-          <div class="stat">
-            <strong id="stockCount">0</strong>
-            <span>Bouteilles en stock groupé</span>
-          </div>
+          <div class="stat"><strong id="wineCount">0</strong><span>Références de vins</span></div>
+          <div class="stat"><strong id="bottleCount">0</strong><span>Bouteilles individualisées</span></div>
+          <div class="stat"><strong id="lotCount">0</strong><span>Lots d'achat</span></div>
+          <div class="stat"><strong id="stockCount">0</strong><span>Bouteilles en stock groupé</span></div>
         </div>
       </div>
-
       <div class="card">
         <h2>Bienvenue dans votre cave !</h2>
         <p class="muted">
-          Cet espace est indépendant des autres caves.
-          Les prochaines étapes permettront d'y enregistrer vos vins,
-          vos bouteilles, vos achats et vos dégustations.
+          Retrouvez ici les informations et les statistiques de la cave sélectionnée.
         </p>
       </div>
-
     </section>
 
     <!-- MES VINS -->
     <section id="wines" class="tab hidden">
       <div class="card">
         <div class="topline">
-          <h2>Mes vins</h2>
-          <button onclick="comingSoon()">+ Ajouter un vin</button>
+          <div>
+            <h2>Mes vins</h2>
+            <p class="muted">Les références enregistrées dans cette cave.</p>
+          </div>
+          <button onclick="openWineForm()">+ Ajouter un vin</button>
         </div>
-        <p class="muted">
-          Les fiches de vins de cette cave seront affichées ici.
-        </p>
-        <div id="wineList" class="empty">
-          <div class="empty-icon">🍷</div>
-          Aucun vin enregistré pour le moment.
+      </div>
+
+      <!-- FORMULAIRE VIN -->
+      <div id="wineForm" class="card hidden">
+        <h2 id="wineFormTitle">Ajouter un vin</h2>
+
+        <div class="form-grid">
+
+          <div class="full">
+            <label>Nom du vin *</label>
+            <input id="wineNom" placeholder="Exemple : Château Margaux">
+          </div>
+
+          <div>
+            <label>Domaine / Château</label>
+            <input id="wineDomaine" placeholder="Nom du domaine">
+          </div>
+
+          <div>
+            <label>Cuvée</label>
+            <input id="wineCuvee" placeholder="Nom de la cuvée">
+          </div>
+
+          <div>
+            <label>Appellation</label>
+            <input id="wineAppellation" placeholder="Exemple : Saint-Émilion">
+          </div>
+
+          <div>
+            <label>Région</label>
+            <input id="wineRegion" placeholder="Exemple : Bordeaux">
+          </div>
+
+          <div>
+            <label>Pays</label>
+            <input id="winePays" value="France">
+          </div>
+
+          <div>
+            <label>Couleur</label>
+            <select id="wineCouleur">
+              <option value="">Non renseignée</option>
+              <option value="Rouge">Rouge</option>
+              <option value="Blanc">Blanc</option>
+              <option value="Rosé">Rosé</option>
+              <option value="Effervescent">Effervescent</option>
+              <option value="Liquoreux">Liquoreux</option>
+              <option value="Orange">Vin orange</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Millésime</label>
+            <input id="wineMillesime" type="number" min="1900" max="2100"
+              placeholder="Exemple : 2020">
+          </div>
+
+          <div>
+            <label>Classification</label>
+            <input id="wineClassification" placeholder="Exemple : Grand Cru">
+          </div>
+
+          <div>
+            <label>Cépages</label>
+            <input id="wineCepages" placeholder="Exemple : Merlot, Cabernet Sauvignon">
+          </div>
+
+          <div class="full">
+            <label>Code-barres</label>
+            <input id="wineCodeBarres" placeholder="Code-barres du vin">
+          </div>
+
+          <div class="full">
+            <label>Photo de l'étiquette</label>
+            <input id="winePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+            <p class="muted">Formats acceptés : JPG, PNG et WEBP. Taille maximale : 5 Mo avant compression.</p>
+            <img id="photoPreview" class="photo-preview hidden" alt="Aperçu de la photo">
+            <button type="button" class="secondary hidden" id="removePhotoBtn"
+              onclick="removeWinePhoto()">Retirer la photo</button>
+          </div>
+
+          <div class="full">
+            <label>Description / Notes</label>
+            <textarea id="wineDescription" rows="4"
+              placeholder="Informations complémentaires sur ce vin..."></textarea>
+          </div>
+
         </div>
+
+        <div class="form-actions">
+          <button id="saveWineBtn" onclick="saveWine()">Enregistrer le vin</button>
+          <button class="secondary" onclick="closeWineForm()">Annuler</button>
+        </div>
+
+        <div id="wineFormMessage" class="muted"></div>
+      </div>
+
+      <!-- LISTE DES VINS -->
+      <div id="wineList" class="wine-grid">
+        <div class="card">Chargement des vins...</div>
       </div>
     </section>
 
-    <!-- BOUTEILLES -->
+    <!-- AUTRES RUBRIQUES -->
     <section id="bottles" class="tab hidden">
       <div class="card">
         <h2>Mes bouteilles</h2>
-        <p class="muted">
-          Vous pourrez consulter et gérer ici les bouteilles
-          individualisées de cette cave.
-        </p>
+        <p class="muted">Gestion individuelle des bouteilles de cette cave.</p>
       </div>
     </section>
 
-    <!-- EMPLACEMENTS -->
     <section id="storage" class="tab hidden">
       <div class="card">
         <h2>Emplacements</h2>
-        <p class="muted">
-          Gestion des zones, étagères et casiers de cette cave.
-        </p>
+        <p class="muted">Gestion des zones, étagères et casiers.</p>
       </div>
     </section>
 
-    <!-- GARDE -->
     <section id="aging" class="tab hidden">
       <div class="card">
         <h2>Garde et dégustation</h2>
-        <p class="muted">
-          Suivi des fenêtres de garde et des périodes de dégustation.
-        </p>
+        <p class="muted">Suivi des fenêtres de garde et des périodes de dégustation.</p>
       </div>
     </section>
 
-    <!-- ACHATS -->
     <section id="purchases" class="tab hidden">
       <div class="card">
         <h2>Achats et dépenses</h2>
-        <p class="muted">
-          Suivi des achats, fournisseurs, prix et dépenses de cette cave.
-        </p>
+        <p class="muted">Suivi des achats, fournisseurs, prix et dépenses.</p>
       </div>
     </section>
 
-    <!-- HISTORIQUE -->
     <section id="history" class="tab hidden">
       <div class="card">
         <h2>Historique</h2>
-        <p class="muted">
-          Historique des entrées, sorties, déplacements et dégustations.
-        </p>
+        <p class="muted">Historique des entrées, sorties, déplacements et dégustations.</p>
       </div>
     </section>
 
-    <!-- STATISTIQUES -->
     <section id="statistics" class="tab hidden">
       <div class="card">
         <h2>Statistiques</h2>
-        <p class="muted">
-          Statistiques et valorisation de cette cave.
-        </p>
+        <p class="muted">Statistiques et valorisation de cette cave.</p>
       </div>
     </section>
 
-    <!-- PARAMETRES -->
     <section id="settings" class="tab hidden">
       <div class="card">
         <h2>Paramètres de la cave</h2>
-        <p class="muted">
-          Informations et configuration de la cave sélectionnée.
-        </p>
-        <p id="connectionStatus" class="success">
-          Connecté à Supabase.
-        </p>
+        <p class="muted">Configuration de la cave sélectionnée.</p>
+        <p id="connectionStatus" class="success">Connecté à Supabase.</p>
       </div>
     </section>
 
   </section>
 </section>
-
 </main>
 
 <script>
 // ==========================================
-// CONFIGURATION SUPABASE
+// CONFIGURATION
 // ==========================================
 
 const SUPABASE_URL = "https://fzudratwldueuuzfqfqd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GivjOPqVCSZWqJjO4XHXqA_rGu7sAdN";
+const PHOTO_BUCKET = "photos-vins";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser = null;
 let selectedCave = null;
+let editingWineId = null;
+let currentPhotoPath = null;
+let selectedPhotoFile = null;
+let removeExistingPhoto = false;
 
 
 // ==========================================
@@ -481,10 +537,7 @@ async function login() {
   button.disabled = true;
   message.textContent = "Connexion en cours...";
 
-  const {data,error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  const {data,error} = await db.auth.signInWithPassword({email,password});
 
   button.disabled = false;
 
@@ -498,19 +551,16 @@ async function login() {
 
 
 // ==========================================
-// INITIALISATION DE L'APPLICATION
+// INITIALISATION
 // ==========================================
 
 async function updateInterface(user) {
   currentUser = user;
+  selectedCave = null;
 
   document.getElementById("login").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
-
   document.getElementById("userEmail").textContent = user.email || "";
-  document.getElementById("welcomeTitle").textContent = "Bienvenue dans votre espace";
-
-  selectedCave = null;
 
   document.getElementById("caveWorkspace").classList.add("hidden");
   document.getElementById("caveSelection").classList.remove("hidden");
@@ -525,18 +575,16 @@ async function updateInterface(user) {
 
 async function loadCaves() {
   const container = document.getElementById("caveList");
-
   container.innerHTML = '<div class="card">Chargement des caves...</div>';
 
   const {data,error} = await db
     .from("caves")
-    .select("id,nom,description,temperature,humidite,created_at")
+    .select("id,nom,description,created_at")
     .order("created_at",{ascending:true});
 
   if (error) {
     container.innerHTML =
-      '<div class="card error">Erreur de chargement : ' +
-      escapeHTML(error.message) + '</div>';
+      '<div class="card error">Erreur : '+escapeHTML(error.message)+'</div>';
     return;
   }
 
@@ -548,8 +596,7 @@ async function loadCaves() {
         <div class="empty-icon">🍷</div>
         <h3>Aucune cave pour le moment</h3>
         <p class="muted">Commencez par créer votre première cave.</p>
-      </div>
-    `;
+      </div>`;
   } else {
     data.forEach(cave => {
       const card = document.createElement("div");
@@ -559,8 +606,7 @@ async function loadCaves() {
         <div class="cave-icon">🍷</div>
         <h3>${escapeHTML(cave.nom)}</h3>
         <p>${escapeHTML(cave.description || "Aucune description")}</p>
-        <button type="button">Entrer dans cette cave</button>
-      `;
+        <button type="button">Entrer dans cette cave</button>`;
 
       card.addEventListener("click",() => selectCave(cave));
       container.appendChild(card);
@@ -569,23 +615,14 @@ async function loadCaves() {
 
   const addCard = document.createElement("div");
   addCard.className = "add-card";
-  addCard.innerHTML = `
-    <span>＋</span>
-    Ajouter une nouvelle cave
-  `;
+  addCard.innerHTML = "<span>＋</span>Ajouter une nouvelle cave";
   addCard.addEventListener("click",toggleNewCave);
   container.appendChild(addCard);
 }
 
-
-// ==========================================
-// AFFICHER / MASQUER LE FORMULAIRE
-// ==========================================
-
 function toggleNewCave() {
   const form = document.getElementById("newCaveForm");
   form.classList.toggle("hidden");
-
   document.getElementById("message").textContent = "";
 
   if (!form.classList.contains("hidden")) {
@@ -593,15 +630,9 @@ function toggleNewCave() {
   }
 }
 
-
-// ==========================================
-// CREATION D'UNE CAVE
-// ==========================================
-
 async function createCave() {
   const name = document.getElementById("newCaveName").value.trim();
   const description = document.getElementById("newCaveDescription").value.trim();
-
   const message = document.getElementById("message");
   const button = document.getElementById("createCaveBtn");
 
@@ -638,7 +669,6 @@ async function createCave() {
   document.getElementById("newCaveForm").classList.add("hidden");
 
   await loadCaves();
-
   selectCave(data);
 }
 
@@ -658,21 +688,17 @@ async function selectCave(cave) {
     cave.description || "Bienvenue dans cette cave.";
 
   showDefaultTab();
-
   await loadCaveDashboard();
+  await loadWines();
 }
-
-
-// ==========================================
-// RETOUR A LA LISTE DES CAVES
-// ==========================================
 
 function backToCaves() {
   selectedCave = null;
 
+  closeWineForm();
+
   document.getElementById("caveWorkspace").classList.add("hidden");
   document.getElementById("caveSelection").classList.remove("hidden");
-
   document.getElementById("newCaveForm").classList.add("hidden");
 
   loadCaves();
@@ -680,7 +706,7 @@ function backToCaves() {
 
 
 // ==========================================
-// TABLEAU DE BORD DE LA CAVE
+// TABLEAU DE BORD
 // ==========================================
 
 async function loadCaveDashboard() {
@@ -688,22 +714,20 @@ async function loadCaveDashboard() {
 
   const caveId = selectedCave.id;
 
-  document.getElementById("wineCount").textContent = "...";
-  document.getElementById("bottleCount").textContent = "...";
-  document.getElementById("lotCount").textContent = "...";
-  document.getElementById("stockCount").textContent = "...";
+  ["wineCount","bottleCount","lotCount","stockCount"].forEach(id => {
+    document.getElementById(id).textContent = "...";
+  });
 
-  // Références de vins de cette cave
   const {data:wines,error:wineError} = await db
     .from("vins")
     .select("id")
     .eq("cave_id",caveId);
 
   if (wineError) {
-    console.error("Erreur vins :",wineError);
+    console.error(wineError);
     document.getElementById("wineCount").textContent = "—";
-    document.getElementById("lotCount").textContent = "—";
     document.getElementById("bottleCount").textContent = "—";
+    document.getElementById("lotCount").textContent = "—";
     document.getElementById("stockCount").textContent = "—";
     return;
   }
@@ -719,14 +743,13 @@ async function loadCaveDashboard() {
 
   const wineIds = wines.map(w => w.id);
 
-  // Lots appartenant aux vins de cette cave
   const {data:lots,error:lotError} = await db
     .from("lots_achat")
     .select("id,quantite_stock")
     .in("vin_id",wineIds);
 
   if (lotError) {
-    console.error("Erreur lots :",lotError);
+    console.error(lotError);
     document.getElementById("lotCount").textContent = "—";
     document.getElementById("bottleCount").textContent = "—";
     document.getElementById("stockCount").textContent = "—";
@@ -735,21 +758,19 @@ async function loadCaveDashboard() {
 
   document.getElementById("lotCount").textContent = lots.length;
 
-  const lotIds = lots.map(l => l.id);
-
   const stock = lots.reduce(
-    (total,lot) => total + Number(lot.quantite_stock || 0),
-    0
+    (total,lot) => total + Number(lot.quantite_stock || 0),0
   );
 
   document.getElementById("stockCount").textContent = stock;
 
-  if (lotIds.length === 0) {
+  const lotIds = lots.map(l => l.id);
+
+  if (!lotIds.length) {
     document.getElementById("bottleCount").textContent = "0";
     return;
   }
 
-  // Bouteilles individualisées dans ces lots
   const {count,error:bottleError} = await db
     .from("bouteilles")
     .select("id",{count:"exact",head:true})
@@ -757,6 +778,448 @@ async function loadCaveDashboard() {
 
   document.getElementById("bottleCount").textContent =
     bottleError ? "—" : (count ?? 0);
+}
+
+
+// ==========================================
+// FORMULAIRE DES VINS
+// ==========================================
+
+function openWineForm(wine = null) {
+  if (!selectedCave) return;
+
+  editingWineId = wine ? wine.id : null;
+  selectedPhotoFile = null;
+  removeExistingPhoto = false;
+  currentPhotoPath = wine ? wine.photo_path : null;
+
+  document.getElementById("wineFormTitle").textContent =
+    wine ? "Modifier un vin" : "Ajouter un vin";
+
+  document.getElementById("saveWineBtn").textContent =
+    wine ? "Enregistrer les modifications" : "Enregistrer le vin";
+
+  document.getElementById("wineFormMessage").textContent = "";
+
+  document.getElementById("wineNom").value = wine?.nom || "";
+  document.getElementById("wineDomaine").value = wine?.domaine || "";
+  document.getElementById("wineCuvee").value = wine?.cuvee || "";
+  document.getElementById("wineAppellation").value = wine?.appellation || "";
+  document.getElementById("wineRegion").value = wine?.region || "";
+  document.getElementById("winePays").value = wine?.pays || "France";
+  document.getElementById("wineCouleur").value = wine?.couleur || "";
+  document.getElementById("wineMillesime").value = wine?.millesime || "";
+  document.getElementById("wineClassification").value = wine?.classification || "";
+  document.getElementById("wineCepages").value = wine?.cepages || "";
+  document.getElementById("wineCodeBarres").value = wine?.code_barres || "";
+  document.getElementById("wineDescription").value = wine?.description || "";
+  document.getElementById("winePhoto").value = "";
+
+  const preview = document.getElementById("photoPreview");
+  const removeButton = document.getElementById("removePhotoBtn");
+
+  preview.classList.add("hidden");
+  removeButton.classList.add("hidden");
+
+  if (wine?.photo_path) {
+    loadPhotoPreview(wine.photo_path);
+  }
+
+  document.getElementById("wineForm").classList.remove("hidden");
+  document.getElementById("wineForm").scrollIntoView({
+    behavior:"smooth",block:"start"
+  });
+}
+
+function closeWineForm() {
+  document.getElementById("wineForm").classList.add("hidden");
+  editingWineId = null;
+  selectedPhotoFile = null;
+  currentPhotoPath = null;
+  removeExistingPhoto = false;
+}
+
+document.getElementById("winePhoto").addEventListener("change",event => {
+  const file = event.target.files[0];
+  const message = document.getElementById("wineFormMessage");
+
+  if (!file) return;
+
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+    message.className = "error";
+    message.textContent = "Format non accepté. Utilisez JPG, PNG ou WEBP.";
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message.className = "error";
+    message.textContent = "La photo dépasse 5 Mo.";
+    event.target.value = "";
+    return;
+  }
+
+  selectedPhotoFile = file;
+  removeExistingPhoto = false;
+
+  const preview = document.getElementById("photoPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove("hidden");
+  document.getElementById("removePhotoBtn").classList.remove("hidden");
+
+  message.className = "muted";
+  message.textContent = "Photo sélectionnée.";
+});
+
+async function loadPhotoPreview(path) {
+  const preview = document.getElementById("photoPreview");
+  const removeButton = document.getElementById("removePhotoBtn");
+
+  const {data,error} = await db.storage
+    .from(PHOTO_BUCKET)
+    .createSignedUrl(path,3600);
+
+  if (error) {
+    console.error("Photo :",error);
+    return;
+  }
+
+  preview.src = data.signedUrl;
+  preview.classList.remove("hidden");
+  removeButton.classList.remove("hidden");
+}
+
+function removeWinePhoto() {
+  selectedPhotoFile = null;
+  removeExistingPhoto = true;
+  currentPhotoPath = null;
+
+  document.getElementById("winePhoto").value = "";
+  document.getElementById("photoPreview").classList.add("hidden");
+  document.getElementById("removePhotoBtn").classList.add("hidden");
+}
+
+
+// ==========================================
+// COMPRESSION DE LA PHOTO
+// ==========================================
+
+function compressImage(file) {
+  return new Promise((resolve,reject) => {
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    image.onload = () => {
+      const maxSize = 1400;
+      let width = image.width;
+      let height = image.height;
+
+      if (width > maxSize || height > maxSize) {
+        const ratio = Math.min(maxSize/width,maxSize/height);
+        width = Math.round(width*ratio);
+        height = Math.round(height*ratio);
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0,0,width,height);
+      context.drawImage(image,0,0,width,height);
+
+      canvas.toBlob(blob => {
+        URL.revokeObjectURL(objectUrl);
+
+        if (!blob) {
+          reject(new Error("Impossible de compresser la photo."));
+          return;
+        }
+
+        resolve(blob);
+      },"image/webp",0.82);
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Impossible de lire cette image."));
+    };
+
+    image.src = objectUrl;
+  });
+}
+
+
+// ==========================================
+// ENREGISTRER UN VIN
+// ==========================================
+
+async function saveWine() {
+  if (!selectedCave || !currentUser) return;
+
+  const name = document.getElementById("wineNom").value.trim();
+  const message = document.getElementById("wineFormMessage");
+  const button = document.getElementById("saveWineBtn");
+
+  if (!name) {
+    message.className = "error";
+    message.textContent = "Le nom du vin est obligatoire.";
+    return;
+  }
+
+  const millesimeText = document.getElementById("wineMillesime").value.trim();
+  const millesime = millesimeText ? Number(millesimeText) : null;
+
+  if (millesime !== null &&
+      (!Number.isInteger(millesime) || millesime < 1900 || millesime > 2100)) {
+    message.className = "error";
+    message.textContent = "Merci de vérifier le millésime.";
+    return;
+  }
+
+  button.disabled = true;
+  message.className = "muted";
+  message.textContent = "Enregistrement en cours...";
+
+  let newPhotoPath = currentPhotoPath;
+  let uploadedPath = null;
+
+  try {
+    if (selectedPhotoFile) {
+      message.textContent = "Compression de la photo...";
+
+      const compressed = await compressImage(selectedPhotoFile);
+      const extension = compressed.type === "image/webp" ? "webp" : "jpg";
+      const fileName = Date.now() + "-" +
+        Math.random().toString(36).slice(2) + "." + extension;
+
+      const path = currentUser.id + "/" +
+        selectedCave.id + "/" + fileName;
+
+      message.textContent = "Envoi de la photo...";
+
+      const {error:uploadError} = await db.storage
+        .from(PHOTO_BUCKET)
+        .upload(path,compressed,{
+          contentType:compressed.type,
+          upsert:false
+        });
+
+      if (uploadError) throw uploadError;
+
+      newPhotoPath = path;
+      uploadedPath = path;
+    } else if (removeExistingPhoto) {
+      newPhotoPath = null;
+    }
+
+    const payload = {
+      user_id:currentUser.id,
+      cave_id:selectedCave.id,
+      nom:name,
+      domaine:document.getElementById("wineDomaine").value.trim() || null,
+      cuvee:document.getElementById("wineCuvee").value.trim() || null,
+      appellation:document.getElementById("wineAppellation").value.trim() || null,
+      region:document.getElementById("wineRegion").value.trim() || null,
+      pays:document.getElementById("winePays").value.trim() || "France",
+      couleur:document.getElementById("wineCouleur").value || null,
+      millesime:millesime,
+      classification:document.getElementById("wineClassification").value.trim() || null,
+      cepages:document.getElementById("wineCepages").value.trim() || null,
+      code_barres:document.getElementById("wineCodeBarres").value.trim() || null,
+      description:document.getElementById("wineDescription").value.trim() || null,
+      photo_path:newPhotoPath
+    };
+
+    message.textContent = "Enregistrement de la fiche...";
+
+    let result;
+
+    if (editingWineId) {
+      result = await db
+        .from("vins")
+        .update(payload)
+        .eq("id",editingWineId)
+        .eq("cave_id",selectedCave.id)
+        .select()
+        .single();
+    } else {
+      result = await db
+        .from("vins")
+        .insert(payload)
+        .select()
+        .single();
+    }
+
+    if (result.error) throw result.error;
+
+    // Suppression de l'ancienne photo après la sauvegarde réussie.
+    if (removeExistingPhoto && currentPhotoPath) {
+      await db.storage.from(PHOTO_BUCKET).remove([currentPhotoPath]);
+    } else if (uploadedPath && currentPhotoPath &&
+               uploadedPath !== currentPhotoPath) {
+      await db.storage.from(PHOTO_BUCKET).remove([currentPhotoPath]);
+    }
+
+    closeWineForm();
+    await loadWines();
+    await loadCaveDashboard();
+
+  } catch (error) {
+    console.error(error);
+
+    if (uploadedPath) {
+      await db.storage.from(PHOTO_BUCKET).remove([uploadedPath]);
+    }
+
+    message.className = "error";
+    message.textContent = "Erreur : " + (error.message || "Enregistrement impossible.");
+  }
+
+  button.disabled = false;
+}
+
+
+// ==========================================
+// CHARGEMENT DES VINS
+// ==========================================
+
+async function loadWines() {
+  if (!selectedCave) return;
+
+  const container = document.getElementById("wineList");
+  container.innerHTML = '<div class="card">Chargement des vins...</div>';
+
+  const {data,error} = await db
+    .from("vins")
+    .select("*")
+    .eq("cave_id",selectedCave.id)
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    console.error(error);
+    container.innerHTML =
+      '<div class="card error">Erreur : '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.innerHTML = `
+      <div class="card empty">
+        <div class="empty-icon">🍷</div>
+        <h3>Aucun vin enregistré</h3>
+        <p class="muted">Cliquez sur « Ajouter un vin » pour commencer votre collection.</p>
+      </div>`;
+    return;
+  }
+
+  for (const wine of data) {
+    let photoHtml = '<div class="wine-no-photo">🍷</div>';
+
+    if (wine.photo_path) {
+      const {data:photoData,error:photoError} = await db.storage
+        .from(PHOTO_BUCKET)
+        .createSignedUrl(wine.photo_path,3600);
+
+      if (!photoError && photoData?.signedUrl) {
+        photoHtml = `
+          <img class="wine-photo"
+            src="${escapeHTML(photoData.signedUrl)}"
+            alt="Étiquette de ${escapeHTML(wine.nom)}">`;
+      }
+    }
+
+    const details = [
+      wine.domaine,
+      wine.cuvee,
+      wine.appellation,
+      wine.region,
+      wine.pays,
+      wine.couleur,
+      wine.millesime,
+      wine.classification,
+      wine.cepages,
+      wine.code_barres ? "Code-barres : " + wine.code_barres : null
+    ].filter(Boolean);
+
+    const card = document.createElement("article");
+    card.className = "wine-card";
+
+    card.innerHTML = `
+      ${photoHtml}
+      <div class="wine-content">
+        <h3>${escapeHTML(wine.nom)}</h3>
+        <div class="wine-details">
+          ${details.map(item => escapeHTML(item)).join("<br>")}
+        </div>
+        ${wine.description ? `
+          <p class="muted">${escapeHTML(wine.description)}</p>` : ""}
+        <div class="wine-actions">
+          <button class="secondary" data-action="edit">Modifier</button>
+          <button class="danger" data-action="delete">Supprimer</button>
+        </div>
+      </div>`;
+
+    card.querySelector('[data-action="edit"]').addEventListener(
+      "click",() => openWineForm(wine)
+    );
+
+    card.querySelector('[data-action="delete"]').addEventListener(
+      "click",() => deleteWine(wine)
+    );
+
+    container.appendChild(card);
+  }
+}
+
+
+// ==========================================
+// MODIFIER UN VIN
+// ==========================================
+
+function editWine(wine) {
+  openWineForm(wine);
+}
+
+
+// ==========================================
+// SUPPRIMER UN VIN
+// ==========================================
+
+async function deleteWine(wine) {
+  if (!selectedCave) return;
+
+  const confirmed = confirm(
+    "Supprimer la fiche « " + wine.nom + " » ?\n\n" +
+    "Cette opération est définitive."
+  );
+
+  if (!confirmed) return;
+
+  const {error} = await db
+    .from("vins")
+    .delete()
+    .eq("id",wine.id)
+    .eq("cave_id",selectedCave.id);
+
+  if (error) {
+    alert("Impossible de supprimer ce vin : " + error.message);
+    return;
+  }
+
+  if (wine.photo_path) {
+    const {error:photoError} = await db.storage
+      .from(PHOTO_BUCKET)
+      .remove([wine.photo_path]);
+
+    if (photoError) console.error("Suppression photo :",photoError);
+  }
+
+  await loadWines();
+  await loadCaveDashboard();
 }
 
 
@@ -776,6 +1239,8 @@ function showTab(id,button) {
   });
 
   button.classList.add("active");
+
+  if (id === "wines") loadWines();
 }
 
 function showDefaultTab() {
@@ -807,10 +1272,10 @@ async function logout() {
 
   currentUser = null;
   selectedCave = null;
+  closeWineForm();
 
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
-
   document.getElementById("password").value = "";
   document.getElementById("loginMessage").textContent = "";
 }
@@ -828,10 +1293,6 @@ function escapeHTML(value) {
     '"':"&quot;",
     "'":"&#039;"
   })[char]);
-}
-
-function comingSoon() {
-  alert("La gestion des vins sera développée dans la prochaine étape.");
 }
 
 
