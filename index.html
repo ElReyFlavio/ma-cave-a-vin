@@ -2,70 +2,212 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#263b32">
-  <title>Ma Cave à Vin</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg:#f4f1e9; --surface:#fffdf8; --green:#263b32;
-      --green2:#385849; --gold:#bd9654; --text:#292d29;
-      --muted:#777b73; --border:#e5e0d5;
-    }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; background:var(--bg); color:var(--text);
-      font-family:Arial,sans-serif;
-    }
-    header {
-      background:var(--green); color:white; padding:24px 18px;
-    }
-    header h1 { margin:0 0 6px; font-family:Georgia,serif; font-size:27px; }
-    header p { margin:0; color:#d5dfd8; font-size:13px; }
-    main { max-width:1100px; margin:auto; padding:18px; }
-    .card {
-      background:var(--surface); border:1px solid var(--border);
-      border-radius:14px; padding:18px; margin-bottom:16px;
-    }
-    h2 { font-size:18px; margin:0 0 14px; }
-    .grid {
-      display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-      gap:12px;
-    }
-    .stat {
-      background:#f0eee6; border-radius:12px; padding:15px;
-    }
-    .stat strong { display:block; font-size:26px; color:var(--green); }
-    .stat span { color:var(--muted); font-size:12px; }
-    button {
-      background:var(--green); color:white; border:0; border-radius:9px;
-      padding:11px 15px; cursor:pointer; font-weight:bold;
-    }
-    button.secondary { background:#e9e5db; color:var(--green); }
-    input,textarea,select {
-      width:100%; padding:11px; border:1px solid var(--border);
-      border-radius:8px; background:white; font:inherit; margin:5px 0 12px;
-    }
-    label { font-size:13px; font-weight:bold; }
-    .muted { color:var(--muted); font-size:13px; }
-    .tabs {
-      display:flex; gap:8px; overflow-x:auto; padding:4px 0 14px;
-    }
-    .tabs button { white-space:nowrap; flex-shrink:0; }
-    .tabs button.active { background:var(--gold); color:#241d12; }
-    .hidden { display:none !important; }
-    .wine-row {
-      padding:12px 0; border-bottom:1px solid var(--border);
-    }
-    .wine-row:last-child { border-bottom:0; }
-    #message { margin-top:10px; font-size:13px; }
-    @media(min-width:700px) {
-      main { padding:28px; }
-      header { padding:28px max(24px,calc((100% - 1060px)/2)); }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263b32">
+<title>Ma Cave à Vin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#f4f1e9;
+  --surface:#fffdf8;
+  --green:#263b32;
+  --green2:#385849;
+  --gold:#bd9654;
+  --text:#292d29;
+  --muted:#777b73;
+  --border:#e5e0d5;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  background:var(--green);
+  color:white;
+  padding:24px 18px;
+}
+header h1 {
+  margin:0 0 6px;
+  font-family:Georgia,serif;
+  font-size:27px;
+}
+header p {
+  margin:0;
+  color:#d5dfd8;
+  font-size:13px;
+}
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:18px;
+}
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:16px;
+}
+h2 {font-size:19px;margin:0 0 14px}
+h3 {font-size:16px;margin:0 0 8px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
+.stat {
+  background:#f0eee6;
+  border-radius:12px;
+  padding:15px;
+}
+.stat strong {
+  display:block;
+  font-size:26px;
+  color:var(--green);
+}
+.stat span {
+  color:var(--muted);
+  font-size:12px;
+}
+button {
+  background:var(--green);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  cursor:pointer;
+  font-weight:bold;
+}
+button:hover {background:var(--green2)}
+button:disabled {opacity:.5;cursor:wait}
+button.secondary {
+  background:#e9e5db;
+  color:var(--green);
+}
+button.secondary:hover {background:#ded8ca}
+input,textarea,select {
+  width:100%;
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:white;
+  font:inherit;
+  margin:5px 0 12px;
+}
+label {
+  font-size:13px;
+  font-weight:bold;
+}
+.muted {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
+.hidden {display:none!important}
+.tabs {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:4px 0 14px;
+}
+.tabs button {
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.tabs button.active {
+  background:var(--gold);
+  color:#241d12;
+}
+.cave-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:14px;
+}
+.cave-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  cursor:pointer;
+  transition:.2s;
+}
+.cave-card:hover {
+  border-color:var(--gold);
+  transform:translateY(-2px);
+  box-shadow:0 5px 16px #0000000c;
+}
+.cave-icon {
+  font-size:35px;
+  margin-bottom:12px;
+}
+.cave-card h3 {
+  color:var(--green);
+  font-family:Georgia,serif;
+  font-size:19px;
+}
+.cave-card p {
+  color:var(--muted);
+  font-size:13px;
+  min-height:20px;
+}
+.cave-card button {
+  width:100%;
+  margin-top:10px;
+}
+.add-card {
+  border:2px dashed #c9c1b2;
+  background:#faf8f2;
+  border-radius:14px;
+  padding:20px;
+  cursor:pointer;
+  text-align:center;
+  color:var(--green);
+  font-weight:bold;
+  min-height:150px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.add-card:hover {border-color:var(--gold)}
+.add-card span {font-size:32px}
+.topline {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+#message,#loginMessage {
+  margin-top:10px;
+  font-size:13px;
+}
+.success {color:#287747}
+.error {color:#b43e32}
+.section-title {
+  color:var(--green);
+  font-family:Georgia,serif;
+  font-size:22px;
+}
+.empty {
+  text-align:center;
+  padding:30px 15px;
+  color:var(--muted);
+}
+.empty-icon {font-size:38px;margin-bottom:12px}
+@media(min-width:700px) {
+  main {padding:28px}
+  header {padding:28px max(24px,calc((100% - 1060px)/2))}
+}
+</style>
 </head>
+
 <body>
 
 <header>
@@ -74,81 +216,256 @@
 </header>
 
 <main>
-  <section id="login" class="card">
-    <h2>Connexion à votre cave</h2>
-    <p class="muted">Connectez-vous avec votre compte personnel.</p>
-    <label>Adresse e-mail</label>
-    <input id="email" type="email" placeholder="votre@email.fr">
-    <label>Mot de passe</label>
-    <input id="password" type="password" placeholder="Votre mot de passe">
-    <button id="loginBtn" onclick="login()">Se connecter</button>
-    <div id="loginMessage" class="muted"></div>
+
+<!-- CONNEXION -->
+<section id="login" class="card">
+  <h2>Connexion à votre cave</h2>
+  <p class="muted">Connectez-vous avec votre compte personnel.</p>
+
+  <label>Adresse e-mail</label>
+  <input id="email" type="email" placeholder="votre@email.fr">
+
+  <label>Mot de passe</label>
+  <input id="password" type="password" placeholder="Votre mot de passe">
+
+  <button id="loginBtn" onclick="login()">Se connecter</button>
+  <div id="loginMessage" class="muted"></div>
+</section>
+
+<!-- APPLICATION -->
+<section id="app" class="hidden">
+
+  <!-- BARRE UTILISATEUR -->
+  <div class="card">
+    <div class="topline">
+      <div>
+        <h2 id="welcomeTitle">Bienvenue</h2>
+        <p class="muted" id="userEmail"></p>
+      </div>
+      <button class="secondary" onclick="logout()">Déconnexion</button>
+    </div>
+  </div>
+
+  <!-- SELECTION DES CAVES -->
+  <section id="caveSelection">
+
+    <div class="card">
+      <h2 class="section-title">Mes caves</h2>
+      <p class="muted">
+        Sélectionnez une cave pour accéder à sa gestion.
+        Chaque cave possède ses propres informations et statistiques.
+      </p>
+    </div>
+
+    <div id="caveList" class="cave-grid">
+      <div class="card">Chargement des caves...</div>
+    </div>
+
+    <div class="card hidden" id="newCaveForm">
+      <h2>Créer une nouvelle cave</h2>
+
+      <label>Nom de la cave *</label>
+      <input id="newCaveName" placeholder="Exemple : Cave principale">
+
+      <label>Description</label>
+      <textarea id="newCaveDescription" rows="3"
+        placeholder="Exemple : Cave située dans le garage..."></textarea>
+
+      <div class="topline">
+        <button id="createCaveBtn" onclick="createCave()">Créer la cave</button>
+        <button class="secondary" onclick="toggleNewCave()">Annuler</button>
+      </div>
+
+      <div id="message"></div>
+    </div>
+
   </section>
 
-  <section id="app" class="hidden">
+  <!-- ESPACE D'UNE CAVE -->
+  <section id="caveWorkspace" class="hidden">
+
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="topline">
         <div>
-          <h2>Bienvenue dans votre cave</h2>
-          <p class="muted" id="userEmail"></p>
+          <p class="muted">Vous êtes actuellement dans :</p>
+          <h2 class="section-title" id="selectedCaveName">Ma cave</h2>
+          <p class="muted" id="selectedCaveDescription"></p>
         </div>
-        <button class="secondary" onclick="logout()">Déconnexion</button>
+
+        <button class="secondary" onclick="backToCaves()">
+          ← Changer de cave
+        </button>
       </div>
     </div>
 
     <nav class="tabs">
       <button class="active" onclick="showTab('dashboard',this)">Tableau de bord</button>
       <button onclick="showTab('wines',this)">Mes vins</button>
-      <button onclick="showTab('cellars',this)">Mes caves</button>
+      <button onclick="showTab('bottles',this)">Mes bouteilles</button>
+      <button onclick="showTab('storage',this)">Emplacements</button>
+      <button onclick="showTab('aging',this)">Garde et dégustation</button>
+      <button onclick="showTab('purchases',this)">Achats et dépenses</button>
+      <button onclick="showTab('history',this)">Historique</button>
+      <button onclick="showTab('statistics',this)">Statistiques</button>
       <button onclick="showTab('settings',this)">Paramètres</button>
     </nav>
 
+    <!-- TABLEAU DE BORD -->
     <section id="dashboard" class="tab">
+
       <div class="card">
-        <h2>Vue d'ensemble</h2>
+        <h2>Vue d'ensemble de cette cave</h2>
+
         <div class="grid">
-          <div class="stat"><strong id="wineCount">0</strong><span>Références de vins</span></div>
-          <div class="stat"><strong id="bottleCount">0</strong><span>Bouteilles individualisées</span></div>
-          <div class="stat"><strong id="cellarCount">0</strong><span>Caves</span></div>
-          <div class="stat"><strong id="lotCount">0</strong><span>Lots d'achat</span></div>
+          <div class="stat">
+            <strong id="wineCount">0</strong>
+            <span>Références de vins</span>
+          </div>
+
+          <div class="stat">
+            <strong id="bottleCount">0</strong>
+            <span>Bouteilles individualisées</span>
+          </div>
+
+          <div class="stat">
+            <strong id="lotCount">0</strong>
+            <span>Lots d'achat</span>
+          </div>
+
+          <div class="stat">
+            <strong id="stockCount">0</strong>
+            <span>Bouteilles en stock groupé</span>
+          </div>
         </div>
       </div>
+
       <div class="card">
-        <h2>Bienvenue !</h2>
-        <p class="muted">Votre espace de gestion de cave est prêt à être configuré.</p>
+        <h2>Bienvenue dans votre cave !</h2>
+        <p class="muted">
+          Cet espace est indépendant des autres caves.
+          Les prochaines étapes permettront d'y enregistrer vos vins,
+          vos bouteilles, vos achats et vos dégustations.
+        </p>
       </div>
+
     </section>
 
+    <!-- MES VINS -->
     <section id="wines" class="tab hidden">
       <div class="card">
-        <h2>Mes vins</h2>
-        <p class="muted">La gestion complète des fiches de vins sera ajoutée à l'étape suivante.</p>
-        <div id="wineList">Aucun vin enregistré.</div>
+        <div class="topline">
+          <h2>Mes vins</h2>
+          <button onclick="comingSoon()">+ Ajouter un vin</button>
+        </div>
+        <p class="muted">
+          Les fiches de vins de cette cave seront affichées ici.
+        </p>
+        <div id="wineList" class="empty">
+          <div class="empty-icon">🍷</div>
+          Aucun vin enregistré pour le moment.
+        </div>
       </div>
     </section>
 
-    <section id="cellars" class="tab hidden">
+    <!-- BOUTEILLES -->
+    <section id="bottles" class="tab hidden">
       <div class="card">
-        <h2>Mes caves</h2>
-        <p class="muted">La création des caves, zones et emplacements sera ajoutée à l'étape suivante.</p>
+        <h2>Mes bouteilles</h2>
+        <p class="muted">
+          Vous pourrez consulter et gérer ici les bouteilles
+          individualisées de cette cave.
+        </p>
       </div>
     </section>
 
+    <!-- EMPLACEMENTS -->
+    <section id="storage" class="tab hidden">
+      <div class="card">
+        <h2>Emplacements</h2>
+        <p class="muted">
+          Gestion des zones, étagères et casiers de cette cave.
+        </p>
+      </div>
+    </section>
+
+    <!-- GARDE -->
+    <section id="aging" class="tab hidden">
+      <div class="card">
+        <h2>Garde et dégustation</h2>
+        <p class="muted">
+          Suivi des fenêtres de garde et des périodes de dégustation.
+        </p>
+      </div>
+    </section>
+
+    <!-- ACHATS -->
+    <section id="purchases" class="tab hidden">
+      <div class="card">
+        <h2>Achats et dépenses</h2>
+        <p class="muted">
+          Suivi des achats, fournisseurs, prix et dépenses de cette cave.
+        </p>
+      </div>
+    </section>
+
+    <!-- HISTORIQUE -->
+    <section id="history" class="tab hidden">
+      <div class="card">
+        <h2>Historique</h2>
+        <p class="muted">
+          Historique des entrées, sorties, déplacements et dégustations.
+        </p>
+      </div>
+    </section>
+
+    <!-- STATISTIQUES -->
+    <section id="statistics" class="tab hidden">
+      <div class="card">
+        <h2>Statistiques</h2>
+        <p class="muted">
+          Statistiques et valorisation de cette cave.
+        </p>
+      </div>
+    </section>
+
+    <!-- PARAMETRES -->
     <section id="settings" class="tab hidden">
       <div class="card">
-        <h2>Paramètres</h2>
-        <p class="muted">Connexion sécurisée à votre espace Supabase.</p>
-        <p id="connectionStatus">Vérification de la connexion...</p>
+        <h2>Paramètres de la cave</h2>
+        <p class="muted">
+          Informations et configuration de la cave sélectionnée.
+        </p>
+        <p id="connectionStatus" class="success">
+          Connecté à Supabase.
+        </p>
       </div>
     </section>
+
   </section>
+</section>
+
 </main>
 
 <script>
+// ==========================================
+// CONFIGURATION SUPABASE
+// ==========================================
+
 const SUPABASE_URL = "https://fzudratwldueuuzfqfqd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GivjOPqVCSZWqJjO4XHXqA_rGu7sAdN";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let selectedCave = null;
+
+
+// ==========================================
+// CONNEXION
+// ==========================================
 
 async function login() {
   const email = document.getElementById("email").value.trim();
@@ -164,7 +481,10 @@ async function login() {
   button.disabled = true;
   message.textContent = "Connexion en cours...";
 
-  const { data, error } = await db.auth.signInWithPassword({email,password});
+  const {data,error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
   button.disabled = false;
 
@@ -176,44 +496,360 @@ async function login() {
   await updateInterface(data.user);
 }
 
+
+// ==========================================
+// INITIALISATION DE L'APPLICATION
+// ==========================================
+
 async function updateInterface(user) {
+  currentUser = user;
+
   document.getElementById("login").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
+
   document.getElementById("userEmail").textContent = user.email || "";
-  await loadDashboard();
-  document.getElementById("connectionStatus").textContent =
-    "Connecté à Supabase avec succès.";
+  document.getElementById("welcomeTitle").textContent = "Bienvenue dans votre espace";
+
+  selectedCave = null;
+
+  document.getElementById("caveWorkspace").classList.add("hidden");
+  document.getElementById("caveSelection").classList.remove("hidden");
+
+  await loadCaves();
 }
 
-async function loadDashboard() {
-  const tables = ["vins","bouteilles","caves","lots_achat"];
-  const targets = ["wineCount","bottleCount","cellarCount","lotCount"];
 
-  for (let i=0;i<tables.length;i++) {
-    const {count,error} = await db.from(tables[i])
-      .select("*",{count:"exact",head:true});
-    document.getElementById(targets[i]).textContent =
-      error ? "—" : (count ?? 0);
+// ==========================================
+// CHARGEMENT DES CAVES
+// ==========================================
+
+async function loadCaves() {
+  const container = document.getElementById("caveList");
+
+  container.innerHTML = '<div class="card">Chargement des caves...</div>';
+
+  const {data,error} = await db
+    .from("caves")
+    .select("id,nom,description,temperature,humidite,created_at")
+    .order("created_at",{ascending:true});
+
+  if (error) {
+    container.innerHTML =
+      '<div class="card error">Erreur de chargement : ' +
+      escapeHTML(error.message) + '</div>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.innerHTML = `
+      <div class="card empty">
+        <div class="empty-icon">🍷</div>
+        <h3>Aucune cave pour le moment</h3>
+        <p class="muted">Commencez par créer votre première cave.</p>
+      </div>
+    `;
+  } else {
+    data.forEach(cave => {
+      const card = document.createElement("div");
+      card.className = "cave-card";
+
+      card.innerHTML = `
+        <div class="cave-icon">🍷</div>
+        <h3>${escapeHTML(cave.nom)}</h3>
+        <p>${escapeHTML(cave.description || "Aucune description")}</p>
+        <button type="button">Entrer dans cette cave</button>
+      `;
+
+      card.addEventListener("click",() => selectCave(cave));
+      container.appendChild(card);
+    });
+  }
+
+  const addCard = document.createElement("div");
+  addCard.className = "add-card";
+  addCard.innerHTML = `
+    <span>＋</span>
+    Ajouter une nouvelle cave
+  `;
+  addCard.addEventListener("click",toggleNewCave);
+  container.appendChild(addCard);
+}
+
+
+// ==========================================
+// AFFICHER / MASQUER LE FORMULAIRE
+// ==========================================
+
+function toggleNewCave() {
+  const form = document.getElementById("newCaveForm");
+  form.classList.toggle("hidden");
+
+  document.getElementById("message").textContent = "";
+
+  if (!form.classList.contains("hidden")) {
+    document.getElementById("newCaveName").focus();
   }
 }
 
-async function logout() {
-  await db.auth.signOut();
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
+
+// ==========================================
+// CREATION D'UNE CAVE
+// ==========================================
+
+async function createCave() {
+  const name = document.getElementById("newCaveName").value.trim();
+  const description = document.getElementById("newCaveDescription").value.trim();
+
+  const message = document.getElementById("message");
+  const button = document.getElementById("createCaveBtn");
+
+  if (!name) {
+    message.className = "error";
+    message.textContent = "Merci de donner un nom à votre cave.";
+    return;
+  }
+
+  button.disabled = true;
+  message.className = "muted";
+  message.textContent = "Création en cours...";
+
+  const {data,error} = await db
+    .from("caves")
+    .insert({
+      user_id:currentUser.id,
+      nom:name,
+      description:description || null
+    })
+    .select()
+    .single();
+
+  button.disabled = false;
+
+  if (error) {
+    message.className = "error";
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  document.getElementById("newCaveName").value = "";
+  document.getElementById("newCaveDescription").value = "";
+  document.getElementById("newCaveForm").classList.add("hidden");
+
+  await loadCaves();
+
+  selectCave(data);
 }
 
+
+// ==========================================
+// SELECTION D'UNE CAVE
+// ==========================================
+
+async function selectCave(cave) {
+  selectedCave = cave;
+
+  document.getElementById("caveSelection").classList.add("hidden");
+  document.getElementById("caveWorkspace").classList.remove("hidden");
+
+  document.getElementById("selectedCaveName").textContent = cave.nom;
+  document.getElementById("selectedCaveDescription").textContent =
+    cave.description || "Bienvenue dans cette cave.";
+
+  showDefaultTab();
+
+  await loadCaveDashboard();
+}
+
+
+// ==========================================
+// RETOUR A LA LISTE DES CAVES
+// ==========================================
+
+function backToCaves() {
+  selectedCave = null;
+
+  document.getElementById("caveWorkspace").classList.add("hidden");
+  document.getElementById("caveSelection").classList.remove("hidden");
+
+  document.getElementById("newCaveForm").classList.add("hidden");
+
+  loadCaves();
+}
+
+
+// ==========================================
+// TABLEAU DE BORD DE LA CAVE
+// ==========================================
+
+async function loadCaveDashboard() {
+  if (!selectedCave) return;
+
+  const caveId = selectedCave.id;
+
+  document.getElementById("wineCount").textContent = "...";
+  document.getElementById("bottleCount").textContent = "...";
+  document.getElementById("lotCount").textContent = "...";
+  document.getElementById("stockCount").textContent = "...";
+
+  // Références de vins de cette cave
+  const {data:wines,error:wineError} = await db
+    .from("vins")
+    .select("id")
+    .eq("cave_id",caveId);
+
+  if (wineError) {
+    console.error("Erreur vins :",wineError);
+    document.getElementById("wineCount").textContent = "—";
+    document.getElementById("lotCount").textContent = "—";
+    document.getElementById("bottleCount").textContent = "—";
+    document.getElementById("stockCount").textContent = "—";
+    return;
+  }
+
+  document.getElementById("wineCount").textContent = wines.length;
+
+  if (wines.length === 0) {
+    document.getElementById("lotCount").textContent = "0";
+    document.getElementById("bottleCount").textContent = "0";
+    document.getElementById("stockCount").textContent = "0";
+    return;
+  }
+
+  const wineIds = wines.map(w => w.id);
+
+  // Lots appartenant aux vins de cette cave
+  const {data:lots,error:lotError} = await db
+    .from("lots_achat")
+    .select("id,quantite_stock")
+    .in("vin_id",wineIds);
+
+  if (lotError) {
+    console.error("Erreur lots :",lotError);
+    document.getElementById("lotCount").textContent = "—";
+    document.getElementById("bottleCount").textContent = "—";
+    document.getElementById("stockCount").textContent = "—";
+    return;
+  }
+
+  document.getElementById("lotCount").textContent = lots.length;
+
+  const lotIds = lots.map(l => l.id);
+
+  const stock = lots.reduce(
+    (total,lot) => total + Number(lot.quantite_stock || 0),
+    0
+  );
+
+  document.getElementById("stockCount").textContent = stock;
+
+  if (lotIds.length === 0) {
+    document.getElementById("bottleCount").textContent = "0";
+    return;
+  }
+
+  // Bouteilles individualisées dans ces lots
+  const {count,error:bottleError} = await db
+    .from("bouteilles")
+    .select("id",{count:"exact",head:true})
+    .in("lot_id",lotIds);
+
+  document.getElementById("bottleCount").textContent =
+    bottleError ? "—" : (count ?? 0);
+}
+
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
 function showTab(id,button) {
-  document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
+  document.querySelectorAll(".tab").forEach(el => {
+    el.classList.add("hidden");
+  });
+
   document.getElementById(id).classList.remove("hidden");
-  document.querySelectorAll(".tabs button").forEach(el => el.classList.remove("active"));
+
+  document.querySelectorAll(".tabs button").forEach(el => {
+    el.classList.remove("active");
+  });
+
   button.classList.add("active");
 }
 
-db.auth.getSession().then(({data}) => {
-  if (data.session) updateInterface(data.session.user);
-});
-</script>
+function showDefaultTab() {
+  document.querySelectorAll(".tab").forEach(el => {
+    el.classList.add("hidden");
+  });
 
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  document.querySelectorAll(".tabs button").forEach(el => {
+    el.classList.remove("active");
+  });
+
+  document.querySelector(".tabs button").classList.add("active");
+}
+
+
+// ==========================================
+// DECONNEXION
+// ==========================================
+
+async function logout() {
+  const {error} = await db.auth.signOut();
+
+  if (error) {
+    alert("Erreur de déconnexion : " + error.message);
+    return;
+  }
+
+  currentUser = null;
+  selectedCave = null;
+
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+
+  document.getElementById("password").value = "";
+  document.getElementById("loginMessage").textContent = "";
+}
+
+
+// ==========================================
+// UTILITAIRES
+// ==========================================
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function comingSoon() {
+  alert("La gestion des vins sera développée dans la prochaine étape.");
+}
+
+
+// ==========================================
+// RESTAURATION DE LA SESSION
+// ==========================================
+
+db.auth.getSession().then(({data,error}) => {
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (data.session) {
+    updateInterface(data.session.user);
+  }
+});
+
+</script>
 </body>
 </html>
