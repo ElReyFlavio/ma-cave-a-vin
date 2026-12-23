@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263b32">
+  <title>Ma Cave à Vin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg:#f4f1e9; --surface:#fffdf8; --green:#263b32;
+      --green2:#385849; --gold:#bd9654; --text:#292d29;
+      --muted:#777b73; --border:#e5e0d5;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:Arial,sans-serif;
+    }
+    header {
+      background:var(--green); color:white; padding:24px 18px;
+    }
+    header h1 { margin:0 0 6px; font-family:Georgia,serif; font-size:27px; }
+    header p { margin:0; color:#d5dfd8; font-size:13px; }
+    main { max-width:1100px; margin:auto; padding:18px; }
+    .card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:14px; padding:18px; margin-bottom:16px;
+    }
+    h2 { font-size:18px; margin:0 0 14px; }
+    .grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+      gap:12px;
+    }
+    .stat {
+      background:#f0eee6; border-radius:12px; padding:15px;
+    }
+    .stat strong { display:block; font-size:26px; color:var(--green); }
+    .stat span { color:var(--muted); font-size:12px; }
+    button {
+      background:var(--green); color:white; border:0; border-radius:9px;
+      padding:11px 15px; cursor:pointer; font-weight:bold;
+    }
+    button.secondary { background:#e9e5db; color:var(--green); }
+    input,textarea,select {
+      width:100%; padding:11px; border:1px solid var(--border);
+      border-radius:8px; background:white; font:inherit; margin:5px 0 12px;
+    }
+    label { font-size:13px; font-weight:bold; }
+    .muted { color:var(--muted); font-size:13px; }
+    .tabs {
+      display:flex; gap:8px; overflow-x:auto; padding:4px 0 14px;
+    }
+    .tabs button { white-space:nowrap; flex-shrink:0; }
+    .tabs button.active { background:var(--gold); color:#241d12; }
+    .hidden { display:none !important; }
+    .wine-row {
+      padding:12px 0; border-bottom:1px solid var(--border);
+    }
+    .wine-row:last-child { border-bottom:0; }
+    #message { margin-top:10px; font-size:13px; }
+    @media(min-width:700px) {
+      main { padding:28px; }
+      header { padding:28px max(24px,calc((100% - 1060px)/2)); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍷 Ma Cave à Vin</h1>
+  <p>La gestion de votre collection, bouteille par bouteille.</p>
+</header>
+
+<main>
+  <section id="login" class="card">
+    <h2>Connexion à votre cave</h2>
+    <p class="muted">Connectez-vous avec votre compte personnel.</p>
+    <label>Adresse e-mail</label>
+    <input id="email" type="email" placeholder="votre@email.fr">
+    <label>Mot de passe</label>
+    <input id="password" type="password" placeholder="Votre mot de passe">
+    <button id="loginBtn" onclick="login()">Se connecter</button>
+    <div id="loginMessage" class="muted"></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2>Bienvenue dans votre cave</h2>
+          <p class="muted" id="userEmail"></p>
+        </div>
+        <button class="secondary" onclick="logout()">Déconnexion</button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="active" onclick="showTab('dashboard',this)">Tableau de bord</button>
+      <button onclick="showTab('wines',this)">Mes vins</button>
+      <button onclick="showTab('cellars',this)">Mes caves</button>
+      <button onclick="showTab('settings',this)">Paramètres</button>
+    </nav>
+
+    <section id="dashboard" class="tab">
+      <div class="card">
+        <h2>Vue d'ensemble</h2>
+        <div class="grid">
+          <div class="stat"><strong id="wineCount">0</strong><span>Références de vins</span></div>
+          <div class="stat"><strong id="bottleCount">0</strong><span>Bouteilles individualisées</span></div>
+          <div class="stat"><strong id="cellarCount">0</strong><span>Caves</span></div>
+          <div class="stat"><strong id="lotCount">0</strong><span>Lots d'achat</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Bienvenue !</h2>
+        <p class="muted">Votre espace de gestion de cave est prêt à être configuré.</p>
+      </div>
+    </section>
+
+    <section id="wines" class="tab hidden">
+      <div class="card">
+        <h2>Mes vins</h2>
+        <p class="muted">La gestion complète des fiches de vins sera ajoutée à l'étape suivante.</p>
+        <div id="wineList">Aucun vin enregistré.</div>
+      </div>
+    </section>
+
+    <section id="cellars" class="tab hidden">
+      <div class="card">
+        <h2>Mes caves</h2>
+        <p class="muted">La création des caves, zones et emplacements sera ajoutée à l'étape suivante.</p>
+      </div>
+    </section>
+
+    <section id="settings" class="tab hidden">
+      <div class="card">
+        <h2>Paramètres</h2>
+        <p class="muted">Connexion sécurisée à votre espace Supabase.</p>
+        <p id="connectionStatus">Vérification de la connexion...</p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://fzudratwldueuuzfqfqd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GivjOPqVCSZWqJjO4XHXqA_rGu7sAdN";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("loginMessage");
+  const button = document.getElementById("loginBtn");
+
+  if (!email || !password) {
+    message.textContent = "Merci de renseigner votre e-mail et votre mot de passe.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Connexion en cours...";
+
+  const { data, error } = await db.auth.signInWithPassword({email,password});
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  await updateInterface(data.user);
+}
+
+async function updateInterface(user) {
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("userEmail").textContent = user.email || "";
+  await loadDashboard();
+  document.getElementById("connectionStatus").textContent =
+    "Connecté à Supabase avec succès.";
+}
+
+async function loadDashboard() {
+  const tables = ["vins","bouteilles","caves","lots_achat"];
+  const targets = ["wineCount","bottleCount","cellarCount","lotCount"];
+
+  for (let i=0;i<tables.length;i++) {
+    const {count,error} = await db.from(tables[i])
+      .select("*",{count:"exact",head:true});
+    document.getElementById(targets[i]).textContent =
+      error ? "—" : (count ?? 0);
+  }
+}
+
+async function logout() {
+  await db.auth.signOut();
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+}
+
+function showTab(id,button) {
+  document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll(".tabs button").forEach(el => el.classList.remove("active"));
+  button.classList.add("active");
+}
+
+db.auth.getSession().then(({data}) => {
+  if (data.session) updateInterface(data.session.user);
+});
+</script>
+
+</body>
+</html>
