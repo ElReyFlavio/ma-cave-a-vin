@@ -245,12 +245,26 @@ textarea{resize:vertical}
   <!-- EMPLACEMENTS -->
   <section id="storage" class="tab hidden">
    <div class="card">
-    <div class="topline"><div><h2>Emplacements</h2><p class="muted">Crée tes étagères, casiers, rangées ou autres lieux de rangement.</p></div><button onclick="openLocationForm()">+ Ajouter un emplacement</button></div>
+    <div class="topline"><div><h2>Zones et emplacements</h2><p class="muted">Organise chaque cave en zones, puis en étagères, casiers ou rangées.</p></div><div class="actions"><button class="secondary" onclick="openZoneForm()">+ Ajouter une zone</button><button onclick="openLocationForm()">+ Ajouter un emplacement</button></div></div>
    </div>
+   <div id="zoneForm" class="card hidden">
+    <h2 id="zoneFormTitle">Ajouter une zone</h2>
+    <label>Nom de la zone *</label><input id="zoneName" placeholder="Cave enterrée, Cellier, Garage...">
+    <label>Ordre d'affichage</label><input id="zoneOrder" type="number" value="0">
+    <button id="saveZoneBtn" onclick="saveZone()">Enregistrer la zone</button>
+    <button class="secondary" onclick="closeZoneForm()">Annuler</button>
+    <div id="zoneFormMessage" class="message"></div>
+   </div>
+   <div id="zoneList" class="storage-grid"></div>
    <div id="locationForm" class="card hidden">
     <h2 id="locationFormTitle">Ajouter un emplacement</h2>
+    <label>Zone *</label><select id="locationZone"><option value="">Choisir une zone</option></select>
     <label>Nom de l'emplacement *</label><input id="locationName" placeholder="Étagère 1, Casier A...">
-    <label>Ordre d'affichage</label><input id="locationOrder" type="number" value="0">
+    <div class="form-grid">
+     <div><label>Capacité (nombre de bouteilles)</label><input id="locationCapacity" type="number" min="0" step="1" placeholder="Ex. 24"></div>
+     <div><label>Ordre d'affichage</label><input id="locationOrder" type="number" value="0"></div>
+     <div class="full"><label>Description</label><textarea id="locationDescription" rows="2" placeholder="Emplacement en bas à gauche..."></textarea></div>
+    </div>
     <button id="saveLocationBtn" onclick="saveLocation()">Enregistrer</button>
     <button class="secondary" onclick="closeLocationForm()">Annuler</button>
     <div id="locationFormMessage" class="message"></div>
@@ -278,8 +292,8 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,selectedCave=null;
 let editingWineId=null,currentPhotoPath=null,selectedPhotoFile=null,removeExistingPhoto=false;
-let editingLotId=null,editingBottleId=null,editingLocationId=null;
-let currentWines=[],currentLots=[],currentBottles=[],currentLocations=[];
+let editingLotId=null,editingBottleId=null,editingLocationId=null,editingZoneId=null;
+let currentWines=[],currentLots=[],currentBottles=[],currentLocations=[],currentZones=[];
 
 // ==========================================
 // UTILITAIRES
@@ -300,15 +314,28 @@ function today(){return new Date().toISOString().slice(0,10)}
 function wineForLot(lot){return currentWines.find(w=>w.id===lot.vin_id)}
 function locationName(id){
  if(!id)return "Non renseigné";
- return currentLocations.find(x=>x.id===id)?.nom||"Emplacement introuvable";
+ const loc=currentLocations.find(x=>x.id===id);
+ if(!loc)return "Emplacement introuvable";
+ const zone=currentZones.find(z=>z.id===loc.zone_id);
+ return (zone?zone.nom+" / ":"")+loc.nom;
 }
 function fillLocationSelect(id,selected=""){
  const select=document.getElementById(id);
  select.innerHTML='<option value="">Aucun emplacement</option>';
  currentLocations.forEach(loc=>{
   const option=document.createElement("option");
-  option.value=loc.id;option.textContent=loc.nom;
+  const zone=currentZones.find(z=>z.id===loc.zone_id);
+  option.value=loc.id;option.textContent=(zone?zone.nom+" / ":"")+loc.nom;
   select.appendChild(option);
+ });
+ select.value=selected||"";
+}
+function fillZoneSelect(selected=""){
+ const select=document.getElementById("locationZone");
+ select.innerHTML='<option value="">Choisir une zone</option>';
+ currentZones.forEach(zone=>{
+  const option=document.createElement("option");
+  option.value=zone.id;option.textContent=zone.nom;select.appendChild(option);
  });
  select.value=selected||"";
 }
@@ -378,13 +405,14 @@ async function selectCave(cave){
  document.getElementById("selectedCaveDescription").textContent=cave.description||"Bienvenue dans cette cave.";
  showDefaultTab();
  await loadWines();
+ await loadZones();
  await loadLocations();
  await loadLots();
  await loadBottles();
  await loadCaveDashboard();
 }
 function backToCaves(){
- selectedCave=null;closeWineForm();closeLotForm();closeBottleForm();closeLocationForm();
+ selectedCave=null;closeWineForm();closeLotForm();closeBottleForm();closeLocationForm();closeZoneForm();
  document.getElementById("caveWorkspace").classList.add("hidden");
  document.getElementById("caveSelection").classList.remove("hidden");
  loadCaves();
@@ -528,30 +556,82 @@ async function deleteWine(wine){
 // ==========================================
 // EMPLACEMENTS
 // ==========================================
+// ==========================================
+// ZONES ET EMPLACEMENTS
+// ==========================================
+async function loadZones(){
+ if(!selectedCave)return;
+ const {data,error}=await db.from("zones").select("*").eq("cave_id",selectedCave.id).order("ordre",{ascending:true}).order("nom",{ascending:true});
+ if(error){document.getElementById("zoneList").innerHTML='<div class="card error">Erreur de chargement des zones : '+escapeHTML(error.message)+'</div>';currentZones=[];return}
+ currentZones=data||[];renderZones();fillZoneSelect();
+}
+function renderZones(){
+ const container=document.getElementById("zoneList");container.innerHTML="";
+ if(!currentZones.length){container.innerHTML='<div class="card empty"><div class="empty-icon">🗂️</div><h3>Aucune zone</h3><p>Crée d’abord une zone (par exemple « Cave principale » ou « Cellier »), puis ajoute tes emplacements.</p></div>';return}
+ currentZones.forEach(zone=>{
+  const count=currentLocations.filter(loc=>loc.zone_id===zone.id).length;
+  const card=document.createElement("article");card.className="storage-card";
+  card.innerHTML='<div class="storage-content"><span class="pill">Zone</span><h3>'+escapeHTML(zone.nom)+'</h3><p class="muted">'+count+' emplacement(s)</p><p class="muted">Ordre : '+escapeHTML(zone.ordre??0)+'</p><div class="actions"><button class="secondary" data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div></div>';
+  card.querySelector("[data-edit]").onclick=()=>openZoneForm(zone);
+  card.querySelector("[data-delete]").onclick=()=>deleteZone(zone);container.appendChild(card);
+ });
+}
+function openZoneForm(zone=null){
+ editingZoneId=zone?.id||null;
+ document.getElementById("zoneFormTitle").textContent=zone?"Modifier une zone":"Ajouter une zone";
+ document.getElementById("zoneName").value=zone?.nom||"";
+ document.getElementById("zoneOrder").value=zone?.ordre??0;
+ document.getElementById("zoneFormMessage").textContent="";
+ document.getElementById("zoneForm").classList.remove("hidden");
+ document.getElementById("zoneForm").scrollIntoView({behavior:"smooth"});
+}
+function closeZoneForm(){document.getElementById("zoneForm").classList.add("hidden");editingZoneId=null}
+async function saveZone(){
+ const nom=document.getElementById("zoneName").value.trim();
+ const ordre=Number(document.getElementById("zoneOrder").value)||0;
+ if(!nom){showMessage("zoneFormMessage","Le nom de la zone est obligatoire.","error");return}
+ const button=document.getElementById("saveZoneBtn");button.disabled=true;
+ const payload={user_id:currentUser.id,cave_id:selectedCave.id,nom,ordre};
+ const result=editingZoneId?await db.from("zones").update(payload).eq("id",editingZoneId).eq("cave_id",selectedCave.id):await db.from("zones").insert(payload);
+ button.disabled=false;
+ if(result.error){showMessage("zoneFormMessage","Erreur : "+result.error.message,"error");return}
+ closeZoneForm();await loadZones();await loadLocations();
+}
+async function deleteZone(zone){
+ if(currentLocations.some(loc=>loc.zone_id===zone.id)){alert("Cette zone contient encore des emplacements. Supprime ou déplace d'abord ses emplacements.");return}
+ if(!confirm("Supprimer la zone « "+zone.nom+" » ?"))return;
+ const {error}=await db.from("zones").delete().eq("id",zone.id).eq("cave_id",selectedCave.id);
+ if(error){alert("Suppression impossible : "+error.message);return}
+ await loadZones();await loadLocations();
+}
 async function loadLocations(){
  if(!selectedCave)return;
- const {data,error}=await db.from("emplacements").select("*").eq("cave_id",selectedCave.id).order("ordre",{ascending:true}).order("nom",{ascending:true});
+ const zoneIds=currentZones.map(z=>z.id);
+ if(!zoneIds.length){currentLocations=[];renderLocations();fillLocationSelect("lotLocation");fillLocationSelect("bottleLocation");renderZones();return}
+ const {data,error}=await db.from("emplacements").select("*").eq("cave_id",selectedCave.id).in("zone_id",zoneIds).order("ordre",{ascending:true}).order("nom",{ascending:true});
  if(error){document.getElementById("locationList").innerHTML='<div class="card error">Erreur de chargement des emplacements : '+escapeHTML(error.message)+'</div>';return}
- currentLocations=data||[];
- renderLocations();
- fillLocationSelect("lotLocation");
- fillLocationSelect("bottleLocation");
+ currentLocations=data||[];renderLocations();fillLocationSelect("lotLocation");fillLocationSelect("bottleLocation");renderZones();
 }
 function renderLocations(){
  const container=document.getElementById("locationList");container.innerHTML="";
- if(!currentLocations.length){container.innerHTML='<div class="card empty"><div class="empty-icon">📍</div><h3>Aucun emplacement</h3><p>Créez votre premier emplacement.</p></div>';return}
+ if(!currentLocations.length){container.innerHTML='<div class="card empty"><div class="empty-icon">📍</div><h3>Aucun emplacement</h3><p>Ajoute un emplacement dans l’une de tes zones.</p></div>';return}
  currentLocations.forEach(loc=>{
+  const zone=currentZones.find(z=>z.id===loc.zone_id);
+  const details=["Zone : "+(zone?.nom||"Zone introuvable"),"Capacité : "+(loc.capacite===null||loc.capacite===undefined?"Non renseignée":loc.capacite+" bouteille(s)"),loc.description||null,"Ordre : "+(loc.ordre??0)].filter(Boolean);
   const card=document.createElement("article");card.className="storage-card";
-  card.innerHTML='<div class="storage-content"><span class="pill">Emplacement</span><h3>'+escapeHTML(loc.nom)+'</h3><p class="muted">Ordre : '+escapeHTML(loc.ordre??0)+'</p><div class="actions"><button class="secondary" data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div></div>';
+  card.innerHTML='<div class="storage-content"><span class="pill">Emplacement</span><h3>'+escapeHTML(loc.nom)+'</h3><div class="details">'+details.map(escapeHTML).join("<br>")+'</div><div class="actions"><button class="secondary" data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div></div>';
   card.querySelector("[data-edit]").onclick=()=>openLocationForm(loc);
-  card.querySelector("[data-delete]").onclick=()=>deleteLocation(loc);
-  container.appendChild(card);
+  card.querySelector("[data-delete]").onclick=()=>deleteLocation(loc);container.appendChild(card);
  });
 }
 function openLocationForm(loc=null){
+ if(!currentZones.length){alert("Crée d’abord une zone avant d’ajouter un emplacement.");openZoneForm();return}
  editingLocationId=loc?.id||null;
  document.getElementById("locationFormTitle").textContent=loc?"Modifier un emplacement":"Ajouter un emplacement";
+ fillZoneSelect(loc?.zone_id||currentZones[0].id);
  document.getElementById("locationName").value=loc?.nom||"";
+ document.getElementById("locationCapacity").value=loc?.capacite??"";
+ document.getElementById("locationDescription").value=loc?.description||"";
  document.getElementById("locationOrder").value=loc?.ordre??0;
  document.getElementById("locationFormMessage").textContent="";
  document.getElementById("locationForm").classList.remove("hidden");
@@ -560,25 +640,27 @@ function openLocationForm(loc=null){
 function closeLocationForm(){document.getElementById("locationForm").classList.add("hidden");editingLocationId=null}
 async function saveLocation(){
  const nom=document.getElementById("locationName").value.trim();
+ const zoneId=document.getElementById("locationZone").value;
+ const capacityText=document.getElementById("locationCapacity").value.trim();
+ const capacite=capacityText===""?null:Number(capacityText);
  const ordre=Number(document.getElementById("locationOrder").value)||0;
- if(!nom){showMessage("locationFormMessage","Le nom est obligatoire.","error");return}
+ if(!zoneId){showMessage("locationFormMessage","Choisis une zone.","error");return}
+ if(!nom){showMessage("locationFormMessage","Le nom de l’emplacement est obligatoire.","error");return}
+ if(capacite!==null&&(!Number.isInteger(capacite)||capacite<0)){showMessage("locationFormMessage","La capacité doit être un nombre entier positif ou nul.","error");return}
  const button=document.getElementById("saveLocationBtn");button.disabled=true;
- const payload={user_id:currentUser.id,cave_id:selectedCave.id,nom,ordre};
- const result=editingLocationId
-  ?await db.from("emplacements").update(payload).eq("id",editingLocationId).eq("cave_id",selectedCave.id)
-  :await db.from("emplacements").insert(payload);
+ const payload={user_id:currentUser.id,cave_id:selectedCave.id,zone_id:zoneId,nom,ordre,capacite,description:document.getElementById("locationDescription").value.trim()||null};
+ const result=editingLocationId?await db.from("emplacements").update(payload).eq("id",editingLocationId).eq("cave_id",selectedCave.id):await db.from("emplacements").insert(payload);
  button.disabled=false;
  if(result.error){showMessage("locationFormMessage","Erreur : "+result.error.message,"error");return}
  closeLocationForm();await loadLocations();await loadLots();await loadBottles();
 }
 async function deleteLocation(loc){
- if(!confirm("Supprimer l'emplacement « "+loc.nom+" » ? Les bouteilles qui l'utilisent peuvent empêcher cette suppression."))return;
- const {error}=await db.from("emplacements").delete().eq("id",loc.id).eq("cave_id",selectedCave.id);
- if(error){alert("Suppression impossible : "+error.message+"\n\nVérifiez qu'aucun lot ou bouteille n'utilise encore cet emplacement.");return}
+ if(!confirm("Supprimer l'emplacement « "+loc.nom+" » ? Les lots ou bouteilles qui l'utilisent peuvent empêcher cette suppression."))return;
+ const {error}=await db.from("emplacements").delete().eq("id",loc.id).eq("cave_id",selectedCave.id).eq("zone_id",loc.zone_id);
+ if(error){alert("Suppression impossible : "+error.message+"\\n\\nVérifie qu'aucun lot ou bouteille n'utilise encore cet emplacement.");return}
  await loadLocations();await loadLots();await loadBottles();
 }
 
-// ==========================================
 // LOTS : FORMULAIRE ET CALCULS
 // ==========================================
 function updateWineSelect(){
@@ -819,7 +901,7 @@ function showTab(id,button){
  if(id==="wines")loadWines();
  if(id==="lots"){loadWines().then(loadLots)}
  if(id==="bottles"){loadWines().then(loadLots).then(loadBottles)}
- if(id==="storage")loadLocations();
+ if(id==="storage")loadZones().then(loadLocations);
 }
 function showDefaultTab(){
  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
@@ -835,7 +917,7 @@ async function logout(){
  const {error}=await db.auth.signOut();
  if(error){alert(error.message);return}
  currentUser=null;selectedCave=null;
- closeWineForm();closeLotForm();closeBottleForm();closeLocationForm();
+ closeWineForm();closeLotForm();closeBottleForm();closeLocationForm();closeZoneForm();
  document.getElementById("app").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
  document.getElementById("password").value="";
