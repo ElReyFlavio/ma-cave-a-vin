@@ -72,6 +72,15 @@ textarea{resize:vertical}
 .movement-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .section-gap{margin-top:16px}
+.back{margin-bottom:14px}
+#wineDetail .section-title{margin:22px 0 10px}
+.wine-head{display:flex;gap:16px;align-items:flex-start}
+.wine-head img{width:110px;max-height:150px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.wine-head h2{font-family:Georgia,serif;color:var(--green);margin-bottom:6px}
+.wine-card[data-wine] .wine-open{display:block;width:100%;padding:0;background:none;color:inherit;text-align:left;font-weight:normal;font-size:inherit;border-radius:0}
+#wineSummary .actions button{min-width:130px}
+@media(max-width:550px){#wineList .wine-card{display:grid;grid-template-columns:96px minmax(0,1fr)}#wineList .wine-photo,#wineList .wine-no-photo{height:100%;min-height:130px}#wineList .wine-open{height:100%}}
+summary{cursor:pointer;padding:6px 0;font-size:13px;font-weight:bold;color:var(--green)}
 #zoneList{margin-bottom:16px}
 .plan-zone{margin:16px 0 8px;color:var(--green)}
 .plan-scroll{overflow-x:auto}
@@ -170,8 +179,6 @@ label[for=purchaseYear]{display:block;margin-top:12px}
   <nav class="tabs">
    <button class="active" onclick="showTab('dashboard',this)">Tableau de bord</button>
    <button onclick="showTab('wines',this)">Mes vins</button>
-   <button onclick="showTab('lots',this)">Lots d'achat</button>
-   <button onclick="showTab('bottles',this)">Mes bouteilles</button>
    <button onclick="showTab('storage',this)">Emplacements</button>
    <button onclick="showTab('aging',this)">À boire, à garder</button>
    <button onclick="showTab('tastings',this)">Dégustations</button>
@@ -186,10 +193,8 @@ label[for=purchaseYear]{display:block;margin-top:12px}
     <h2>Vue d'ensemble</h2>
     <div class="grid">
      <div class="stat"><strong id="totalCount">0</strong><span>Bouteilles en cave</span></div>
-     <div class="stat"><strong id="stockCount">0</strong><span>dont en stock groupé</span></div>
-     <div class="stat"><strong id="bottleCount">0</strong><span>dont individualisées</span></div>
      <div class="stat"><strong id="wineCount">0</strong><span>Références de vins</span></div>
-     <div class="stat"><strong id="lotCount">0</strong><span>Lots d'achat</span></div>
+     <div class="stat"><strong id="lotCount">0</strong><span>Achats</span></div>
      <div class="stat"><strong id="valueCount">—</strong><span>Valeur estimée du stock</span></div>
     </div>
    </div>
@@ -197,11 +202,12 @@ label[for=purchaseYear]{display:block;margin-top:12px}
    <div class="card"><h2>À conserver</h2><div id="dashboardKeep"></div></div>
   </section>
 
-  <!-- VINS -->
+  <!-- VINS, ACHATS ET BOUTEILLES -->
   <section id="wines" class="tab hidden">
-   <div class="card"><div class="topline"><div><h2>Mes vins</h2><p class="muted">Les références de cette cave.</p></div><button onclick="openWineForm()">+ Ajouter un vin</button></div></div>
    <div id="wineForm" class="card hidden">
     <h2 id="wineFormTitle">Ajouter un vin</h2>
+    <div id="wineExistingBlock"><label for="wineExisting">Quel vin ?</label><select id="wineExisting" onchange="updateWineFormMode()"></select></div>
+    <div id="wineIdentity">
     <div class="form-grid">
      <div class="full"><label>Nom du vin *</label><input id="wineNom"></div>
      <div><label>Domaine / Château</label><input id="wineDomaine"></div>
@@ -216,87 +222,77 @@ label[for=purchaseYear]{display:block;margin-top:12px}
      <div class="full"><label>Code-barres</label><input id="wineCodeBarres"></div>
      <div class="full">
       <label>Photo de l'étiquette</label><input id="winePhoto" type="file" accept="image/jpeg,image/png,image/webp">
-      <p class="muted">JPG, PNG ou WEBP. Maximum 5 Mo avant compression.</p>
+      <p class="muted">JPG, PNG ou WEBP. Maximum 20 Mo.</p>
       <img id="photoPreview" class="photo-preview hidden" alt="Aperçu">
       <button type="button" class="secondary hidden" id="removePhotoBtn" onclick="removeWinePhoto()">Retirer la photo</button>
      </div>
      <div class="full"><label>Description / Notes</label><textarea id="wineDescription" rows="4"></textarea></div>
     </div>
+    </div>
     <div id="wineStockBlock">
-     <h3>Bouteilles en stock (facultatif)</h3><p class="muted">Laisse la quantité vide pour créer seulement la fiche. Pour un vin déjà enregistré, passe par « Lots d'achat ».</p>
+     <h3>Bouteilles achetées</h3>
      <div class="form-grid">
       <div><label for="wineQuantity">Quantité</label><input id="wineQuantity" type="number" inputmode="numeric" min="1" step="1"></div>
       <div><label for="winePrice">Prix d'achat par bouteille (€)</label><input id="winePrice" type="number" inputmode="decimal" min="0" step="0.01"></div>
       <div><label for="winePurchaseDate">Date d'achat</label><input id="winePurchaseDate" type="date"></div>
       <div><label for="wineLocation">Emplacement</label><select id="wineLocation"></select></div>
      </div>
+     <details id="wineMore"><summary>Plus de détails : fournisseur, valeur, dates pour le boire</summary>
+      <div class="form-grid">
+       <div><label for="wineSupplier">Fournisseur</label><input id="wineSupplier" placeholder="Caviste, domaine..."></div>
+       <div><label for="wineValue">Valeur estimée par bouteille (€)</label><input id="wineValue" type="number" inputmode="decimal" min="0" step="0.01"></div>
+       <div><label for="wineDrinkFrom">À boire à partir du</label><input id="wineDrinkFrom" type="date"></div>
+       <div><label for="wineDrinkBefore">À boire avant le</label><input id="wineDrinkBefore" type="date"></div>
+      </div>
+     </details>
+     <p id="wineQuantityHint" class="muted">Laisse la quantité vide pour créer seulement la fiche du vin.</p>
     </div>
     <button id="saveWineBtn" onclick="saveWine()">Enregistrer le vin</button>
     <button class="secondary" onclick="closeWineForm()">Annuler</button>
     <div id="wineFormMessage" class="message"></div>
    </div>
-   <div class="card"><div class="form-grid"><div><label for="wineSearch">Rechercher</label><input id="wineSearch" type="search" placeholder="Nom, domaine, appellation, région, millésime..." oninput="filterWines()"></div><div><label for="wineColorFilter">Couleur</label><select id="wineColorFilter" onchange="filterWines()"><option value="">Toutes</option></select></div></div><p id="wineFilterCount" class="muted"></p></div>
+   <div id="wineListView">
+   <div class="card"><div class="topline"><div><h2>Mes vins</h2><p class="muted">Ouvre un vin pour voir ses achats, ses bouteilles et leurs emplacements.</p></div><button onclick="openWineForm()">+ Ajouter des bouteilles</button></div></div>
+   <div class="card"><div class="form-grid"><div><label for="wineSearch">Rechercher</label><input id="wineSearch" type="search" placeholder="Nom, domaine, appellation, région, millésime..." oninput="filterWines()"></div><div><label for="wineColorFilter">Couleur</label><select id="wineColorFilter" onchange="filterWines()"><option value="">Toutes</option></select></div></div><label class="check"><input id="wineInStock" type="checkbox" onchange="filterWines()"> Seulement les vins encore en cave</label><p id="wineFilterCount" class="muted"></p></div>
    <div id="wineList" class="wine-grid"></div>
-  </section>
-
-  <!-- LOTS -->
-  <section id="lots" class="tab hidden">
-   <div class="card">
-    <div class="topline"><div><h2>Mes lots d'achat</h2><p class="muted">Achats et quantités disponibles dans cette cave.</p></div><button onclick="openLotForm()">+ Ajouter un lot</button></div>
-    <div class="grid">
-     <div class="stat"><strong id="lotTotalCount">0</strong><span>Lots enregistrés</span></div>
-     <div class="stat"><strong id="lotTotalBought">0</strong><span>Bouteilles achetées</span></div>
-     <div class="stat"><strong id="lotTotalRemaining">0</strong><span>Bouteilles en stock groupé</span></div>
-     <div class="stat"><strong id="lotTotalSpent">—</strong><span>Montant total des achats</span></div>
-    </div>
    </div>
+   <div id="wineDetail" class="hidden">
+    <button class="secondary back" onclick="closeWine()">← Tous mes vins</button>
+    <div id="wineSummary" class="card"></div>
    <div id="lotForm" class="card hidden">
-    <h2 id="lotFormTitle">Ajouter un lot d'achat</h2>
+    <h2 id="lotFormTitle">Modifier un achat</h2>
     <div class="form-grid">
-     <div class="full"><label>Vin concerné *</label><select id="lotVin"><option value="">Choisir un vin</option></select><p class="muted">Le vin doit d'abord être enregistré dans cette cave.</p></div>
+     <div class="full"><label>Vin *</label><select id="lotVin"><option value="">Choisir un vin</option></select></div>
      <div><label>Date d'achat</label><input id="lotDate" type="date"></div>
      <div><label>Fournisseur</label><input id="lotSupplier" placeholder="Caviste, domaine..."></div>
      <div><label>Quantité achetée *</label><input id="lotBought" type="number" min="1" step="1" value="1"></div>
-     <div><label>Quantité encore en stock *</label><input id="lotStock" type="number" min="0" step="1" value="1"></div>
+     <div><label>Bouteilles non numérotées en stock *</label><input id="lotStock" type="number" min="0" step="1" value="1"></div>
      <div><label>Prix d'achat par bouteille (€)</label><input id="lotPrice" type="number" min="0" step="0.01"></div>
      <div><label>Valeur estimée par bouteille (€)</label><input id="lotValue" type="number" min="0" step="0.01"></div>
-     <div class="full"><label>Emplacement par défaut du lot</label><select id="lotLocation"><option value="">Aucun emplacement</option></select><p class="muted">Les bouteilles individualisées depuis ce lot utiliseront cet emplacement par défaut. Tu pourras ensuite modifier chaque bouteille séparément.</p></div>
+     <div class="full"><label>Emplacement</label><select id="lotLocation"><option value="">Aucun emplacement</option></select><p class="muted">Emplacement des bouteilles non numérotées. Chaque bouteille numérotée garde le sien.</p></div>
      <div><label>Début de garde</label><input id="lotGuard" type="date"></div>
-     <div><label>Début de dégustation</label><input id="lotTastingStart" type="date"></div>
-     <div><label>Fin de dégustation</label><input id="lotTastingEnd" type="date"></div>
+     <div><label>À boire à partir du</label><input id="lotTastingStart" type="date"></div>
+     <div><label>À boire avant le</label><input id="lotTastingEnd" type="date"></div>
      <div class="full"><label>Notes</label><textarea id="lotNotes" rows="3"></textarea></div>
     </div>
-    <div class="card"><h3>Récapitulatif du lot</h3><p class="muted">Montant total de l'achat : <strong id="lotPurchaseTotal">0,00 €</strong></p><p class="muted">Valeur estimée du stock restant : <strong id="lotEstimatedTotal">0,00 €</strong></p></div>
-    <button id="saveLotBtn" onclick="saveLot()">Enregistrer le lot</button>
+    <div class="card"><h3>Récapitulatif</h3><p class="muted">Montant total de l'achat : <strong id="lotPurchaseTotal">0,00 €</strong></p><p class="muted">Valeur estimée du stock restant : <strong id="lotEstimatedTotal">0,00 €</strong></p></div>
+    <button id="saveLotBtn" onclick="saveLot()">Enregistrer les modifications</button>
     <button class="secondary" onclick="closeLotForm()">Annuler</button>
     <div id="lotFormMessage" class="message"></div>
    </div>
-   <div id="lotList" class="lot-grid"></div>
-  </section>
-
-  <!-- BOUTEILLES -->
-  <section id="bottles" class="tab hidden">
-   <div class="card">
-    <h2>Mes bouteilles</h2>
-    <p class="muted">Chaque bouteille individualisée est suivie séparément. Tu peux modifier son emplacement et son statut sans modifier les autres bouteilles du lot.</p>
-    <div class="grid">
-     <div class="stat"><strong id="individualBottleCount">0</strong><span>Bouteilles individualisées</span></div>
-     <div class="stat"><strong id="availableBottleCount">0</strong><span>Encore en cave</span></div>
-    </div>
-   </div>
-   <div class="card"><label for="bottleFilter">Afficher</label><select id="bottleFilter" onchange="renderBottles()"><option value="en_cave,ouverte">En cave et ouvertes</option><option value="consommee">Bues</option><option value="offerte,perdue">Offertes, perdues ou cassées</option><option value="">Toutes</option></select></div>
-   <div id="bottleList" class="bottle-grid"></div>
+    <h2 class="section-title">Achats</h2>
+    <div id="lotList" class="lot-grid"></div>
    <div id="bottleForm" class="card hidden">
     <h2 id="bottleFormTitle">Modifier une bouteille</h2>
     <p id="bottleWineName" class="muted"></p>
     <div class="form-grid">
-     <div><label>Numéro dans le lot</label><input id="bottleNumber" disabled></div>
+     <div><label>Numéro</label><input id="bottleNumber" disabled></div>
      <div><label>Statut</label>
       <select id="bottleStatus">
        <option value="en_cave">En cave</option><option value="ouverte">Ouverte</option><option value="consommee">Bue</option><option value="offerte">Offerte</option><option value="perdue">Perdue ou cassée</option>
       </select>
      </div>
-     <div class="full"><label>Emplacement individuel</label><select id="bottleLocation"><option value="">Aucun emplacement</option></select><p class="muted">Cette modification concerne uniquement cette bouteille.</p></div>
+     <div class="full"><label>Emplacement</label><select id="bottleLocation"><option value="">Aucun emplacement</option></select><p class="muted">Cette modification concerne uniquement cette bouteille.</p></div>
      <div><label>Date d'ouverture</label><input id="bottleOpenDate" type="date"></div>
      <div><label>Date de sortie</label><input id="bottleExitDate" type="date"></div>
      <div class="full"><label>Notes</label><textarea id="bottleNotes" rows="3"></textarea></div>
@@ -304,6 +300,13 @@ label[for=purchaseYear]{display:block;margin-top:12px}
     <button id="saveBottleBtn" onclick="saveBottle()">Enregistrer les modifications</button>
     <button class="secondary" onclick="closeBottleForm()">Annuler</button>
     <div id="bottleFormMessage" class="message"></div>
+   </div>
+    <div id="bottleSection">
+     <h2 class="section-title">Bouteilles numérotées</h2>
+     <p class="muted">Numéroter une bouteille sert à la suivre à part : son emplacement, son statut, ses notes. Ce n'est pas obligatoire, et l'app le fait toute seule quand tu en bois une.</p>
+     <label for="bottleFilter">Afficher</label><select id="bottleFilter" onchange="renderBottles()"><option value="en_cave,ouverte">En cave et ouvertes</option><option value="consommee">Bues</option><option value="offerte,perdue">Offertes, perdues ou cassées</option><option value="">Toutes</option></select>
+     <div id="bottleList" class="bottle-grid"></div>
+    </div>
    </div>
   </section>
 
@@ -395,7 +398,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
   <!-- GARDE -->
   <section id="aging" class="tab hidden">
    <div class="card">
-    <h2>À boire, à garder</h2><p class="muted">Les vins encore en cave, classés selon les dates renseignées dans leurs lots.</p>
+    <h2>À boire, à garder</h2><p class="muted">Les vins encore en cave, classés selon les dates renseignées dans leurs achats.</p>
     <div id="agingFilters" class="filters"></div>
    </div>
    <div id="agingList" class="lot-grid"></div>
@@ -436,7 +439,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
   <!-- ACHATS ET DÉPENSES -->
   <section id="purchases" class="tab hidden">
    <div class="card">
-    <div class="topline"><div><h2>Achats et dépenses</h2><p class="muted">Les achats de vin viennent de tes lots. Ajoute ici les autres frais : livraison, matériel, entretien...</p></div><button onclick="openExpenseForm()">+ Ajouter une dépense</button></div>
+    <div class="topline"><div><h2>Achats et dépenses</h2><p class="muted">Les achats de vin viennent de « Mes vins ». Ajoute ici les autres frais : livraison, matériel, entretien...</p></div><button onclick="openExpenseForm()">+ Ajouter une dépense</button></div>
     <label for="purchaseYear">Période</label><select id="purchaseYear" onchange="renderPurchases()"></select>
     <div class="grid">
      <div class="stat"><strong id="purchaseWineTotal">—</strong><span>Achats de vin</span></div>
@@ -452,7 +455,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
      <div><label for="expenseAmount">Montant (€) *</label><input id="expenseAmount" type="number" min="0" step="0.01"></div>
      <div><label for="expenseCategory">Catégorie</label><select id="expenseCategory"></select></div>
      <div><label for="expenseSupplier">Fournisseur</label><input id="expenseSupplier"></div>
-     <div class="full"><label for="expenseLot">Lot concerné</label><select id="expenseLot"></select><p class="muted">Sans lot, la dépense est générale et apparaît dans toutes tes caves.</p></div>
+     <div class="full"><label for="expenseLot">Achat concerné</label><select id="expenseLot"></select><p class="muted">Sans achat, la dépense est générale et apparaît dans toutes tes caves.</p></div>
      <div class="full"><label for="expenseComment">Commentaire</label><textarea id="expenseComment" rows="2"></textarea></div>
     </div>
     <button id="saveExpenseBtn" onclick="saveExpense()">Enregistrer la dépense</button>
@@ -464,7 +467,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
 
   <section id="history" class="tab hidden">
    <div class="card">
-    <div class="topline"><div><h2>Historique de la cave</h2><p class="muted">Retrouve les individualisations, déplacements et changements de statut.</p></div><button class="secondary" id="clearHistoryFilterBtn" onclick="clearHistoryFilter()">Afficher toute la cave</button></div>
+    <div class="topline"><div><h2>Historique de la cave</h2><p class="muted">Retrouve les numérotations, déplacements et changements de statut.</p></div><button class="secondary" id="clearHistoryFilterBtn" onclick="clearHistoryFilter()">Afficher toute la cave</button></div>
     <p id="historyFilterLabel" class="muted">Tous les mouvements de cette cave.</p>
    </div>
    <div id="movementList"></div>
@@ -542,6 +545,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,selectedCave=null;
 let editingWineId=null,currentPhotoPath=null,selectedPhotoFile=null,removeExistingPhoto=false;
+let currentWineId=null,wineListScroll=0;const photoUrls=new Map();
 let editingLotId=null,editingBottleId=null,editingLocationId=null,editingZoneId=null;
 let currentWines=[],currentLots=[],currentBottles=[],currentLocations=[],currentZones=[];
 let currentMovements=[],historyBottleId=null;
@@ -563,7 +567,7 @@ function frError(error){
  const text=String(error?.message||error||""),code=error?.code;
  if(/invalid login credentials/i.test(text))return "e-mail ou mot de passe incorrect";
  if(/failed to fetch|networkerror|load failed/i.test(text))return "connexion internet indisponible";
- if(code==="23503"||code==="23001")return "cet élément est encore utilisé ailleurs (lots, bouteilles ou dégustations)";
+ if(code==="23503"||code==="23001")return "cet élément est encore utilisé ailleurs (achats, bouteilles ou dégustations)";
  if(code==="42703"||code==="PGRST204")return "la base n'est pas à jour. Exécute le script SQL fourni avec cette version";
  if(code==="23514")return "une valeur n'est pas acceptée par la base";
  if(/jwt expired/i.test(text))return "ta session a expiré, reconnecte-toi";
@@ -702,7 +706,7 @@ async function selectCave(cave){
  selectedCave=cave;historyBottleId=null;currentMovements=[];
  document.getElementById("caveSelection").classList.add("hidden");
  document.getElementById("caveWorkspace").classList.remove("hidden");
- scanRun++;document.getElementById("agingMessage").textContent="";document.getElementById("wineSearch").value="";document.getElementById("wineColorFilter").value="";document.getElementById("importPreview").innerHTML="";document.getElementById("importMessage").textContent="";importRows=[];closePlanDetail();agingFilter=null;currentTastings=[];currentExpenses=[];
+ scanRun++;document.getElementById("agingMessage").textContent="";document.getElementById("wineSearch").value="";document.getElementById("wineColorFilter").value="";document.getElementById("wineInStock").checked=false;document.getElementById("importPreview").innerHTML="";document.getElementById("importMessage").textContent="";importRows=[];closePlanDetail();agingFilter=null;currentTastings=[];currentExpenses=[];
  showCaveHeader();
  showDefaultTab();checkSchema();
  await loadWines();
@@ -729,8 +733,6 @@ async function loadCaveDashboard(){
  if(!selectedCave)return;
  document.getElementById("wineCount").textContent=currentWines.length;
  document.getElementById("lotCount").textContent=currentLots.length;
- document.getElementById("stockCount").textContent=currentLots.reduce((s,l)=>s+Number(l.quantite_stock||0),0);
- document.getElementById("bottleCount").textContent=currentBottles.filter(b=>b.statut==="en_cave").length;
  const totals=stockTotals();
  document.getElementById("totalCount").textContent=totals.count;
  document.getElementById("valueCount").textContent=euro(totals.value);
@@ -748,21 +750,26 @@ async function loadWines(){
  if(error){container.innerHTML='<div class="card error">'+escapeHTML(frError(error))+'</div>';return}
  currentWines=sortRecent(data||[],"created_at");renderWines();updateWineSelect();
 }
+// Garde les adresses des photos (valables 1 h) pour ne pas les redemander à chaque affichage.
+async function photoUrl(path){
+ const known=photoUrls.get(path);if(known&&known.until>Date.now())return known.url;
+ const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(path,3600);
+ if(data?.signedUrl)photoUrls.set(path,{url:data.signedUrl,until:Date.now()+50*60000});
+ return data?.signedUrl||null;
+}
 async function renderWines(){
  const container=document.getElementById("wineList"),renderId=++wineRenderId;container.innerHTML="";
- if(!currentWines.length){container.innerHTML='<div class="card empty"><div class="empty-icon">🍷</div><h3>Aucun vin enregistré</h3><p>Ajoutez d’abord une fiche vin avant de créer un lot.</p></div>';return}
+ if(!currentWines.length){container.innerHTML='<div class="card empty"><div class="empty-icon">🍷</div><h3>Aucun vin enregistré</h3><p>Touche « + Ajouter des bouteilles » pour commencer.</p></div>';return}
  for(const wine of currentWines){
   let photo='<div class="wine-no-photo">🍷</div>';
   if(wine.photo_path){
-   const {data}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(wine.photo_path,3600);
+   const url=await photoUrl(wine.photo_path);
    if(renderId!==wineRenderId)return; // un affichage plus récent a pris le relais
-   if(data?.signedUrl)photo='<img class="wine-photo" src="'+escapeHTML(data.signedUrl)+'" alt="Étiquette">';
+   if(url)photo='<img class="wine-photo" src="'+escapeHTML(url)+'" alt="Étiquette">';
   }
-  const details=[wine.domaine,wine.cuvee,wine.appellation,wine.region,wine.pays,wine.couleur,wine.millesime,wine.classification,wine.cepages].filter(Boolean);
   const card=document.createElement("article");card.className="wine-card";
-  card.innerHTML=photo+'<div class="wine-content"><h3>'+escapeHTML(wine.nom)+'</h3><div class="details">'+details.map(escapeHTML).join("<br>")+'</div>'+'<p><strong data-stock="'+escapeHTML(wine.id)+'"></strong></p>'+(wine.description?'<p class="muted">'+escapeHTML(wine.description)+'</p>':"")+'<div class="actions"><button class="secondary" data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div></div>';
-  card.querySelector("[data-edit]").onclick=()=>openWineForm(wine);
-  card.querySelector("[data-delete]").onclick=()=>deleteWine(wine);
+  card.innerHTML='<button class="wine-open" data-open aria-label="'+escapeHTML("Ouvrir "+wine.nom)+'">'+photo+'</button><div class="wine-content"><h3>'+escapeHTML(wine.nom+(wine.millesime?" – "+wine.millesime:""))+'</h3><div class="details">'+[wine.domaine,wine.cuvee,wine.appellation,wine.couleur].filter(Boolean).map(escapeHTML).join(" · ")+'</div><p><strong data-stock="'+escapeHTML(wine.id)+'"></strong></p><div class="actions"><button data-open>Ouvrir</button></div></div>';
+  card.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openWine(wine.id));
   card.dataset.wine=wine.id;container.appendChild(card);
  }
  updateWineCards();
@@ -778,23 +785,64 @@ function updateWineCards(){
  select.value=colors.includes(previous)?previous:"";filterWines();
 }
 function filterWines(){
- const words=normalizeText(document.getElementById("wineSearch").value).split(" ").filter(Boolean),color=document.getElementById("wineColorFilter").value;
+ const words=normalizeText(document.getElementById("wineSearch").value).split(" ").filter(Boolean),color=document.getElementById("wineColorFilter").value,inStock=document.getElementById("wineInStock").checked,stocked=new Set(inStock?currentLots.filter(l=>lotRemaining(l)>0).map(l=>l.vin_id):[]);
  let shown=0;
  document.querySelectorAll("#wineList [data-wine]").forEach(card=>{
-  const wine=currentWines.find(w=>w.id===card.dataset.wine),text=wine?wineText(wine):"",ok=!!wine&&(!color||wine.couleur===color)&&words.every(w=>text.includes(w));
+  const wine=currentWines.find(w=>w.id===card.dataset.wine),text=wine?wineText(wine):"",ok=!!wine&&(!color||wine.couleur===color)&&(!inStock||stocked.has(wine.id))&&words.every(w=>text.includes(w));
   card.classList.toggle("hidden",!ok);if(ok)shown++;
  });
- document.getElementById("wineFilterCount").textContent=words.length||color?shown+" vin(s) trouvé(s)":"";
+ document.getElementById("wineFilterCount").textContent=words.length||color||inStock?shown+" vin(s) trouvé(s)":"";
 }
-function openWineForm(wine=null){
+// ---- fiche d'un vin : achats, bouteilles et emplacements
+function currentWine(){return currentWines.find(w=>w.id===currentWineId)}
+function openWine(id){
+ if(!currentWineId)wineListScroll=window.scrollY;
+ closeLotForm();closeBottleForm();currentWineId=id;
+ document.getElementById("bottleFilter").value="en_cave,ouverte";
+ if(document.getElementById("wines").classList.contains("hidden")){wineListScroll=0;showTab("wines",tabButton("wines"),true)}
+ document.getElementById("wineListView").classList.add("hidden");document.getElementById("wineDetail").classList.remove("hidden");
+ renderWineSummary();renderLots();renderBottles();
+ document.getElementById("wines").scrollIntoView({block:"start"});
+}
+function closeWine(){
+ const wasOpen=!!currentWineId;currentWineId=null;closeLotForm();closeBottleForm();closeWineForm();
+ document.getElementById("wineDetail").classList.add("hidden");document.getElementById("wineListView").classList.remove("hidden");
+ if(wasOpen)window.scrollTo(0,wineListScroll);
+}
+async function renderWineSummary(){
+ const wine=currentWine(),box=document.getElementById("wineSummary");if(!wine)return;
+ const stock=wineStock(wine),lots=currentLots.filter(l=>l.vin_id===wine.id),open=lots.some(l=>lotBottles(l).some(b=>b.statut==="ouverte")),rating=average(currentTastings.filter(t=>t.note!==null&&lots.some(l=>l.id===t.lot_id)).map(t=>Number(t.note)));
+ box.innerHTML='<div class="wine-head"><div><h2>'+escapeHTML(wine.nom+(wine.millesime?" – "+wine.millesime:""))+'</h2><div class="details">'+[[wine.domaine,wine.cuvee].filter(Boolean).join(" · "),[wine.appellation,wine.region,wine.pays].filter(Boolean).join(" · "),[wine.couleur,wine.classification,wine.cepages].filter(Boolean).join(" · ")].filter(Boolean).map(escapeHTML).join("<br>")+'</div><p class="total">'+(stock?stock+" bouteille(s) en cave":"Aucune bouteille en cave")+(open?" · une ouverte":"")+'</p>'+(rating!==null?'<p class="muted">Ta note moyenne : '+escapeHTML(formatNumber(rating))+' / 20</p>':"")+'<div class="details">'+winePlaces(wine).map(escapeHTML).join("<br>")+'</div>'+(wine.description?'<p class="muted">'+escapeHTML(wine.description)+'</p>':"")+'</div></div><div class="actions"><button data-add>+ Ajouter des bouteilles</button>'+(stock||open?'<button data-drink>🍷 Je la bois</button>':"")+'<button class="secondary" data-edit>Modifier la fiche</button><button class="danger" data-delete>Supprimer</button></div>';
+ box.querySelector("[data-add]").onclick=()=>openWineForm(null,wine.id);
+ box.querySelector("[data-edit]").onclick=()=>openWineForm(wine);
+ box.querySelector("[data-delete]").onclick=()=>deleteWine(wine);
+ const drink=box.querySelector("[data-drink]");if(drink)drink.onclick=()=>drinkWine(wine);
+ if(wine.photo_path){
+  const head=box.querySelector(".wine-head"),url=await photoUrl(wine.photo_path);
+  if(url&&head.isConnected){const img=document.createElement("img");img.alt="Étiquette";img.src=url;head.prepend(img)}
+ }
+}
+// Ajout : vin existant (on saisit seulement l'achat) ou nouveau vin (fiche + achat).
+function updateWineFormMode(){
+ const existing=!editingWineId&&!!document.getElementById("wineExisting").value;
+ document.getElementById("wineIdentity").classList.toggle("hidden",existing);
+ document.getElementById("wineQuantityHint").classList.toggle("hidden",existing);
+}
+function openWineForm(wine=null,existingId=""){
  editingWineId=wine?.id||null;selectedPhotoFile=null;removeExistingPhoto=false;currentPhotoPath=originalPhotoPath=wine?.photo_path||null;
- document.getElementById("wineFormTitle").textContent=wine?"Modifier un vin":"Ajouter un vin";
- document.getElementById("saveWineBtn").textContent=wine?"Enregistrer les modifications":"Enregistrer le vin";
+ document.getElementById("wineFormTitle").textContent=wine?"Modifier la fiche":"Ajouter des bouteilles";
+ document.getElementById("saveWineBtn").textContent=wine?"Enregistrer les modifications":"Enregistrer";
  document.getElementById("wineFormMessage").textContent="";
  const fields={wineNom:"nom",wineDomaine:"domaine",wineCuvee:"cuvee",wineAppellation:"appellation",wineRegion:"region",winePays:"pays",wineCouleur:"couleur",wineMillesime:"millesime",wineClassification:"classification",wineCepages:"cepages",wineCodeBarres:"code_barres",wineDescription:"description"};
  Object.entries(fields).forEach(([id,key])=>document.getElementById(id).value=wine?.[key]??(key==="pays"?"France":""));
  document.getElementById("wineStockBlock").classList.toggle("hidden",!!wine);
- document.getElementById("wineQuantity").value="";document.getElementById("winePrice").value="";
+ document.getElementById("wineExistingBlock").classList.toggle("hidden",!!wine);
+ const select=document.getElementById("wineExisting");
+ select.innerHTML='<option value="">+ Nouveau vin</option>'+[...currentWines].sort((a,b)=>a.nom.localeCompare(b.nom,"fr")||(a.millesime||0)-(b.millesime||0)).map(w=>'<option value="'+escapeHTML(w.id)+'">'+escapeHTML([w.nom+(w.millesime?" – "+w.millesime:""),w.domaine].filter(Boolean).join(", "))+'</option>').join("");
+ select.value=existingId;updateWineFormMode();
+ document.getElementById("wineMore").open=false;
+ ["winePrice","wineSupplier","wineValue","wineDrinkFrom","wineDrinkBefore"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("wineQuantity").value="1";
  document.getElementById("winePurchaseDate").value=today();fillLocationSelect("wineLocation");
  document.getElementById("winePhoto").value="";
  document.getElementById("photoPreview").classList.add("hidden");
@@ -813,7 +861,7 @@ async function loadPhotoPreview(path){
 }
 document.getElementById("winePhoto").addEventListener("change",e=>{
  const file=e.target.files[0];if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){showMessage("wineFormMessage","Format non accepté ou photo supérieure à 5 Mo.","error");e.target.value="";return}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>20*1024*1024){showMessage("wineFormMessage","Format non accepté ou photo supérieure à 20 Mo.","error");e.target.value="";return}
  selectedPhotoFile=file;removeExistingPhoto=false;
  const preview=document.getElementById("photoPreview");preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");document.getElementById("removePhotoBtn").classList.remove("hidden");
 });
@@ -837,15 +885,37 @@ function compressImage(file){
 async function saveWine(){
  if(!selectedCave||!currentUser)return;
  const name=document.getElementById("wineNom").value.trim(),button=document.getElementById("saveWineBtn");
- if(!name){showMessage("wineFormMessage","Le nom du vin est obligatoire.","error");return}
+ let targetId=editingWineId?null:document.getElementById("wineExisting").value||null; // vin existant qui reçoit l'achat
+ if(!name&&!targetId){showMessage("wineFormMessage","Le nom du vin est obligatoire.","error");return}
  const m=document.getElementById("wineMillesime").value.trim(),millesime=m?Number(m):null;
- if(millesime!==null&&(!Number.isInteger(millesime)||millesime<1900||millesime>2100)){showMessage("wineFormMessage","Millésime invalide.","error");return}
+ if(!targetId&&millesime!==null&&(!Number.isInteger(millesime)||millesime<1900||millesime>2100)){showMessage("wineFormMessage","Millésime invalide.","error");return}
  const quantityText=editingWineId?"":document.getElementById("wineQuantity").value.trim(),quantity=Number(quantityText);
  const priceText=document.getElementById("winePrice").value.trim(),price=priceText===""?null:Number(priceText);
  if(quantityText&&(!Number.isInteger(quantity)||quantity<1)){showMessage("wineFormMessage","La quantité doit être un nombre entier supérieur ou égal à 1.","error");return}
  if(!editingWineId&&priceText&&!quantityText){showMessage("wineFormMessage","Indique aussi la quantité pour enregistrer le prix.","error");return}
  if(quantityText&&price!==null&&!(price>=0)){showMessage("wineFormMessage","Prix d'achat invalide.","error");return}
- button.disabled=true;let uploadedPath=null,wineSaved=false;
+ if(targetId&&!quantityText){showMessage("wineFormMessage","Indique le nombre de bouteilles.","error");return}
+ const valueText=document.getElementById("wineValue").value.trim(),value=valueText===""?null:Number(valueText),from=document.getElementById("wineDrinkFrom").value||null,before=document.getElementById("wineDrinkBefore").value||null;
+ if(quantityText&&value!==null&&!(value>=0)){showMessage("wineFormMessage","Valeur estimée invalide.","error");return}
+ if(quantityText&&from&&before&&before<from){showMessage("wineFormMessage","« À boire avant » doit être après « à boire à partir du ».","error");return}
+ if(!editingWineId&&!targetId){
+  const field=id=>document.getElementById(id).value,same=currentWines.find(w=>wineKey(w)===wineKey({nom:name,domaine:field("wineDomaine"),cuvee:field("wineCuvee"),millesime}));
+  if(same){
+   if(!quantityText){showMessage("wineFormMessage","Ce vin a déjà une fiche.","error");return}
+   if(!confirm("« "+same.nom+(same.millesime?" – "+same.millesime:"")+" » a déjà une fiche. Ajouter ces bouteilles à cette fiche ?"))return;
+   targetId=same.id;
+  }
+ }
+ const lot=quantityText?{user_id:currentUser.id,emplacement_id:document.getElementById("wineLocation").value||null,date_achat:document.getElementById("winePurchaseDate").value||null,quantite_achetee:quantity,quantite_stock:quantity,prix_unitaire:price,fournisseur:document.getElementById("wineSupplier").value.trim()||null,valeur_estimee_unitaire:value,debut_degustation:from,fin_degustation:before}:null;
+ button.disabled=true;
+ if(targetId){
+  showMessage("wineFormMessage","Enregistrement...");
+  const {error}=await db.from("lots_achat").insert({...lot,vin_id:targetId});
+  button.disabled=false;
+  if(error){showMessage("wineFormMessage","Erreur : "+frError(error),"error");return}
+  closeWineForm();await refreshCave();openWine(targetId);return;
+ }
+ let uploadedPath=null,wineSaved=false;
  try{
   let photoPath=currentPhotoPath;
   if(selectedPhotoFile){
@@ -875,12 +945,12 @@ async function saveWine(){
    :await db.from("vins").insert(payload).select().single();
   if(result.error)throw result.error;
   wineSaved=true;
-  if(quantityText){
-   const {error:lotError}=await db.from("lots_achat").insert({user_id:currentUser.id,vin_id:result.data.id,emplacement_id:document.getElementById("wineLocation").value||null,date_achat:document.getElementById("winePurchaseDate").value||null,quantite_achetee:quantity,quantite_stock:quantity,prix_unitaire:price});
-   if(lotError)alert("Le vin est enregistré, mais pas ses bouteilles : "+frError(lotError)+". Ajoute-les dans « Lots d'achat ».");
+  if(lot){
+   const {error:lotError}=await db.from("lots_achat").insert({...lot,vin_id:result.data.id});
+   if(lotError)alert("La fiche du vin est enregistrée, mais pas ses bouteilles : "+frError(lotError)+". Ouvre le vin et touche « + Ajouter des bouteilles ».");
   }
   if(originalPhotoPath&&originalPhotoPath!==photoPath)await db.storage.from(PHOTO_BUCKET).remove([originalPhotoPath]);
-  closeWineForm();await loadWines();await loadLots();await loadBottles();await loadCaveDashboard();
+  closeWineForm();await refreshCave();openWine(result.data.id);
  }catch(error){
   if(uploadedPath&&!wineSaved)await db.storage.from(PHOTO_BUCKET).remove([uploadedPath]);
   showMessage("wineFormMessage","Erreur : "+frError(error),"error");
@@ -888,11 +958,12 @@ async function saveWine(){
  button.disabled=false;
 }
 async function deleteWine(wine){
+ if(currentLots.some(l=>l.vin_id===wine.id)){alert("Ce vin a des achats enregistrés. Pour garder une trace de ce que tu as bu, laisse sa fiche. S'il s'agit d'une erreur, supprime d'abord ses achats.");return}
  if(!confirm("Supprimer la fiche « "+wine.nom+" » ?"))return;
  const {error}=await db.from("vins").delete().eq("id",wine.id).eq("cave_id",selectedCave.id);
  if(error){alert("Suppression impossible : "+frError(error));return}
  if(wine.photo_path)await db.storage.from(PHOTO_BUCKET).remove([wine.photo_path]);
- await loadWines();await loadLots();await loadBottles();await loadCaveDashboard();
+ closeWine();await loadWines();await loadLots();await loadBottles();await loadCaveDashboard();
 }
 
 // ==========================================
@@ -1033,17 +1104,8 @@ function updateLotPreview(){
  document.getElementById("lotEstimatedTotal").textContent=euro(stock*value);
 }
 ["lotBought","lotStock","lotPrice","lotValue"].forEach(id=>document.getElementById(id).addEventListener("input",updateLotPreview));
-// Pour un nouveau lot, le stock suit la quantité achetée tant qu'on ne le modifie pas.
-let lotStockEdited=false;
-document.getElementById("lotStock").addEventListener("input",()=>{lotStockEdited=true});
-document.getElementById("lotBought").addEventListener("input",e=>{
- if(!editingLotId&&!lotStockEdited){document.getElementById("lotStock").value=e.target.value;updateLotPreview()}
-});
-function openLotForm(lot=null){
- if(!currentWines.length){alert("Ajoutez d'abord un vin dans la rubrique Mes vins.");return}
- editingLotId=lot?.id||null;lotStockEdited=false;
- document.getElementById("lotFormTitle").textContent=lot?"Modifier un lot":"Ajouter un lot d'achat";
- document.getElementById("saveLotBtn").textContent=lot?"Enregistrer les modifications":"Enregistrer le lot";
+function openLotForm(lot){
+ editingLotId=lot.id;
  document.getElementById("lotVin").value=lot?.vin_id||"";
  document.getElementById("lotDate").value=lot?.date_achat||today();
  document.getElementById("lotSupplier").value=lot?.fournisseur||"";
@@ -1074,7 +1136,7 @@ async function saveLot(){
  if(price!==null&&(!Number.isFinite(price)||price<0)){showMessage("lotFormMessage","Prix d'achat invalide.","error");return}
  if(value!==null&&(!Number.isFinite(value)||value<0)){showMessage("lotFormMessage","Valeur estimée invalide.","error");return}
  const individual=editingLotId?currentBottles.filter(b=>b.lot_id===editingLotId).length:0;
- if(stock+individual>bought){showMessage("lotFormMessage",individual+" bouteille(s) de ce lot sont déjà individualisées : le stock groupé ne peut pas dépasser "+Math.max(0,bought-individual)+".","error");return}
+ if(stock+individual>bought){showMessage("lotFormMessage",individual+" bouteille(s) de cet achat sont déjà numérotées : les autres ne peuvent pas dépasser "+Math.max(0,bought-individual)+".","error");return}
  const start=document.getElementById("lotTastingStart").value||null,end=document.getElementById("lotTastingEnd").value||null;
  if(start&&end&&end<start){showMessage("lotFormMessage","La fin de dégustation doit être postérieure au début.","error");return}
  const payload={
@@ -1101,7 +1163,7 @@ async function saveLot(){
 // ==========================================
 async function loadLots(){
  if(!selectedCave)return;
- const container=document.getElementById("lotList");container.innerHTML='<div class="card">Chargement des lots...</div>';
+ const container=document.getElementById("lotList");container.innerHTML='<div class="card">Chargement des achats...</div>';
  const wineIds=currentWines.map(w=>w.id);
  if(!wineIds.length){currentLots=[];renderLots();return}
  const {data,error}=await fetchIn("lots_achat","vin_id",wineIds,"date_achat");
@@ -1110,43 +1172,36 @@ async function loadLots(){
 }
 function renderLots(){
  const container=document.getElementById("lotList");container.innerHTML="";
- const bought=currentLots.reduce((s,l)=>s+Number(l.quantite_achetee||0),0);
- const remaining=currentLots.reduce((s,l)=>s+Number(l.quantite_stock||0),0);
- const spent=currentLots.reduce((s,l)=>s+(l.prix_unitaire===null?0:Number(l.prix_unitaire)*Number(l.quantite_achetee)),0);
- document.getElementById("lotTotalCount").textContent=currentLots.length;
- document.getElementById("lotTotalBought").textContent=bought;
- document.getElementById("lotTotalRemaining").textContent=remaining;
- document.getElementById("lotTotalSpent").textContent=euro(spent);
- if(!currentLots.length){container.innerHTML='<div class="card empty"><div class="empty-icon">📦</div><h3>Aucun lot enregistré</h3><p>Ajoutez un lot d’achat pour suivre vos quantités et vos prix.</p></div>';return}
- currentLots.forEach(lot=>{
-  const wine=wineForLot(lot),name=wine?wine.nom:"Vin non trouvé",vintage=wine?.millesime?" – "+wine.millesime:"";
+ const lots=currentLots.filter(l=>l.vin_id===currentWineId);
+ if(!lots.length){container.innerHTML='<div class="card empty"><p>Aucun achat pour ce vin. Touche « + Ajouter des bouteilles ».</p></div>';return}
+ lots.forEach(lot=>{
   const purchase=lot.prix_unitaire===null?"Non renseigné":euro(Number(lot.prix_unitaire)*Number(lot.quantite_achetee));
   const estimated=lot.valeur_estimee_unitaire===null?"Non renseignée":euro(Number(lot.valeur_estimee_unitaire)*lotRemaining(lot));
   const details=[
-   lot.date_achat?"Achat : "+formatDate(lot.date_achat):null,
    lot.fournisseur?"Fournisseur : "+lot.fournisseur:null,
    "Quantité achetée : "+lot.quantite_achetee,
-   "Encore en cave : "+lotRemaining(lot)+" (dont "+lot.quantite_stock+" en stock groupé)",
+   "Encore en cave : "+lotRemaining(lot)+(lotRemaining(lot)>Number(lot.quantite_stock)?" (dont "+(lotRemaining(lot)-Number(lot.quantite_stock))+" numérotée(s))":""),
    "Prix unitaire : "+(lot.prix_unitaire===null?"—":euro(lot.prix_unitaire)),
    "Valeur estimée unitaire : "+(lot.valeur_estimee_unitaire===null?"—":euro(lot.valeur_estimee_unitaire)),
-   "Emplacement par défaut : "+locationName(lot.emplacement_id),
+   Number(lot.quantite_stock)>0?"Emplacement : "+locationName(lot.emplacement_id):null,
    lot.debut_garde?"Début de garde : "+formatDate(lot.debut_garde):null,
-   lot.debut_degustation?"Début dégustation : "+formatDate(lot.debut_degustation):null,
-   lot.fin_degustation?"Fin dégustation : "+formatDate(lot.fin_degustation):null
+   lot.debut_degustation?"À boire à partir du "+formatDate(lot.debut_degustation):null,
+   lot.fin_degustation?"À boire avant le "+formatDate(lot.fin_degustation):null
   ].filter(Boolean);
   const card=document.createElement("article");card.className="lot-card";
-  card.innerHTML='<div class="lot-content"><span class="pill">Lot d’achat</span><h3>'+escapeHTML(name+vintage)+'</h3><div class="details">'+details.map(escapeHTML).join("<br>")+'</div><p class="muted">Total achat : <strong>'+escapeHTML(purchase)+'</strong></p><p class="muted">Valeur estimée du stock : <strong>'+escapeHTML(estimated)+'</strong></p>'+(lot.notes?'<p class="muted">'+escapeHTML(lot.notes)+'</p>':"")+'<div class="actions"><button data-individualiser>Individualiser</button><button class="secondary" data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div></div>';
-  card.querySelector("[data-individualiser]").onclick=()=>individualizeLot(lot);
+  card.innerHTML='<div class="lot-content"><h3>'+escapeHTML(lot.date_achat?"Achat du "+formatDate(lot.date_achat):"Achat sans date")+'</h3><div class="details">'+details.map(escapeHTML).join("<br>")+'</div><p class="muted">Total achat : <strong>'+escapeHTML(purchase)+'</strong></p><p class="muted">Valeur estimée du stock : <strong>'+escapeHTML(estimated)+'</strong></p>'+(lot.notes?'<p class="muted">'+escapeHTML(lot.notes)+'</p>':"")+'<div class="actions">'+(Number(lot.quantite_stock)>0?'<button class="secondary" data-individualiser>Numéroter</button>':"")+'<button class="secondary" data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div></div>';
+  const number=card.querySelector("[data-individualiser]");if(number)number.onclick=()=>individualizeLot(lot);
   card.querySelector("[data-edit]").onclick=()=>openLotForm(lot);
   card.querySelector("[data-delete]").onclick=()=>deleteLot(lot);
   container.appendChild(card);
  });
 }
 async function deleteLot(lot){
+ if(lotBottles(lot).length){alert("Cet achat contient "+lotBottles(lot).length+" bouteille(s) numérotée(s). Pour garder ton historique, laisse-le. S'il s'agit d'une erreur, supprime d'abord ces bouteilles.");return}
  const linked=currentExpenses.filter(d=>d.lot_id===lot.id).length;
- if(!confirm("Supprimer ce lot d'achat ? Cette action est définitive."+(linked?"\n\n"+linked+" dépense(s) liée(s) deviendront des dépenses générales.":"")))return;
+ if(!confirm("Supprimer cet achat ? Cette action est définitive."+(linked?"\n\n"+linked+" dépense(s) liée(s) deviendront des dépenses générales.":"")))return;
  const {error}=await db.from("lots_achat").delete().eq("id",lot.id);
- if(error){alert("Suppression impossible : "+frError(error)+"\n\nVérifiez qu'aucune bouteille individualisée n'est encore rattachée à ce lot.");return}
+ if(error){alert("Suppression impossible : "+frError(error));return}
  await loadLots();await loadBottles();await loadTastings();await loadExpenses();await loadCaveDashboard();
 }
 
@@ -1155,30 +1210,24 @@ async function deleteLot(lot){
 // ==========================================
 async function individualizeLot(lot){
  const available=Number(lot.quantite_stock||0);
- if(available<=0){alert("Ce lot ne contient plus de bouteille en stock groupé.");return}
- const answer=prompt("Combien de bouteilles souhaitez-vous individualiser ?\nStock groupé disponible : "+available, String(available));
+ if(available<=0){alert("Toutes les bouteilles en stock de cet achat sont déjà numérotées.");return}
+ const answer=prompt("Combien de bouteilles veux-tu numéroter, pour les suivre une par une ?\nBouteilles sans numéro : "+available, String(available));
  if(answer===null)return;
  const quantity=Number(answer);
- if(!Number.isInteger(quantity)||quantity<=0||quantity>available){alert("Saisissez un nombre entier compris entre 1 et "+available+".");return}
- const wine=wineForLot(lot);
- const wineLabel=wine?wine.nom:"ce vin";
- const location=locationName(lot.emplacement_id);
- const confirmText="Individualiser "+quantity+" bouteille(s) de "+wineLabel+" ?\n\nEmplacement par défaut : "+location+"\n\nLe stock groupé sera diminué automatiquement.";
- if(!confirm(confirmText))return;
+ if(!Number.isInteger(quantity)||quantity<=0||quantity>available){alert("Saisis un nombre entier compris entre 1 et "+available+".");return}
  const {data,error}=await db.rpc("individualiser_bouteilles",{
   p_lot_id:lot.id,
   p_quantite:quantity,
   p_emplacement_id:lot.emplacement_id||null
  });
- if(error){alert("L'individualisation a échoué : "+frError(error));return}
+ if(error){alert("La numérotation a échoué : "+frError(error));return}
  const movementError=await recordMovement({
   lot_id:lot.id,bouteille_id:null,type:"Individualisation",quantite:quantity,
   emplacement_depart:null,emplacement_arrivee:lot.emplacement_id||null,
-  commentaire:quantity+" bouteille(s) individualisée(s) depuis le stock groupé."
+  commentaire:quantity+" bouteille(s) numérotée(s)."
  });
  await loadLots();await loadBottles();await loadCaveDashboard();
- if(movementError)alert("Les bouteilles ont bien été individualisées, mais l'historique n'a pas pu être enregistré : "+movementError);
- else alert(quantity+" bouteille(s) individualisée(s) avec succès.");
+ if(movementError)alert("Les bouteilles ont bien été numérotées, mais l'historique n'a pas pu être enregistré : "+movementError);
 }
 
 // ==========================================
@@ -1199,22 +1248,15 @@ async function loadBottles(){
 }
 function renderBottles(){
  const container=document.getElementById("bottleList");container.innerHTML="";
- const available=currentBottles.filter(b=>b.statut==="en_cave").length;
- document.getElementById("individualBottleCount").textContent=currentBottles.length;
- document.getElementById("availableBottleCount").textContent=available;
- if(!currentBottles.length){
-  container.innerHTML='<div class="card empty"><div class="empty-icon">🍾</div><h3>Aucune bouteille individualisée</h3><p>Utilisez le bouton « Individualiser » dans un lot d’achat.</p></div>';
-  return;
- }
- const filter=document.getElementById("bottleFilter").value,visible=currentBottles.filter(b=>!filter||filter.split(",").includes(b.statut));
+ const bottles=currentBottles.filter(b=>currentLots.some(l=>l.id===b.lot_id&&l.vin_id===currentWineId)).sort((a,b)=>a.lot_id===b.lot_id?a.numero_lot-b.numero_lot:a.lot_id<b.lot_id?-1:1);
+ renderWineSummary();
+ document.getElementById("bottleSection").classList.toggle("hidden",!bottles.length);
+ const filter=document.getElementById("bottleFilter").value,visible=bottles.filter(b=>!filter||filter.split(",").includes(b.statut));
  if(!visible.length)container.innerHTML='<div class="card empty"><p>Aucune bouteille dans cette liste.</p></div>';
  visible.forEach(bottle=>{
   const lot=currentLots.find(l=>l.id===bottle.lot_id);
-  const wine=lot?wineForLot(lot):null;
-  const name=wine?wine.nom:"Vin non trouvé";
-  const vintage=wine?.millesime?" – "+wine.millesime:"";
   const card=document.createElement("article");card.className="bottle-card";
-  card.innerHTML='<div class="bottle-content"><span class="pill">Bouteille n° '+escapeHTML(bottle.numero_lot)+'</span><span class="pill">'+escapeHTML(statusLabel(bottle.statut))+'</span><h3>'+escapeHTML(name+vintage)+'</h3><div class="details">Lot : '+escapeHTML(lot?.id?.slice(0,8)||"—")+'<br>Emplacement : '+escapeHTML(locationName(bottle.emplacement_id))+'<br>Prix d’achat : '+escapeHTML(euro(bottle.prix_achat))+'<br>'+(bottle.date_ouverture?"Ouverture : "+escapeHTML(formatDate(bottle.date_ouverture))+"<br>":"")+(bottle.date_sortie?"Sortie : "+escapeHTML(formatDate(bottle.date_sortie)):"")+'</div>'+(bottle.notes?'<p class="muted">'+escapeHTML(bottle.notes)+'</p>':"")+'<div class="actions"><button class="secondary" data-edit>Modifier</button><button class="secondary" data-history>Historique</button><button class="danger" data-delete>Supprimer</button></div></div>';
+  card.innerHTML='<div class="bottle-content"><span class="pill">Bouteille n° '+escapeHTML(bottle.numero_lot)+'</span><span class="pill">'+escapeHTML(statusLabel(bottle.statut))+'</span><div class="details">'+escapeHTML(lot?.date_achat?"Achat du "+formatDate(lot.date_achat):"Achat sans date")+'<br>Emplacement : '+escapeHTML(locationName(bottle.emplacement_id))+'<br>Prix d’achat : '+escapeHTML(euro(bottle.prix_achat))+'<br>'+(bottle.date_ouverture?"Ouverture : "+escapeHTML(formatDate(bottle.date_ouverture))+"<br>":"")+(bottle.date_sortie?"Sortie : "+escapeHTML(formatDate(bottle.date_sortie)):"")+'</div>'+(bottle.notes?'<p class="muted">'+escapeHTML(bottle.notes)+'</p>':"")+'<div class="actions"><button class="secondary" data-edit>Modifier</button><button class="secondary" data-history>Historique</button><button class="danger" data-delete>Supprimer</button></div></div>';
   card.querySelector("[data-edit]").onclick=()=>openBottleForm(bottle);
   card.querySelector("[data-history]").onclick=()=>openBottleHistory(bottle);
   card.querySelector("[data-delete]").onclick=()=>deleteBottle(bottle);
@@ -1324,13 +1366,13 @@ function renderMovements(){
  const rows=historyBottleId?currentMovements.filter(m=>m.bouteille_id===historyBottleId):currentMovements;
  document.getElementById("clearHistoryFilterBtn").classList.toggle("hidden",!historyBottleId);
  document.getElementById("historyFilterLabel").textContent=historyBottleId?"Historique de la bouteille sélectionnée.":"Tous les mouvements de cette cave.";
- if(!rows.length){container.innerHTML='<div class="card empty"><div class="empty-icon">🕘</div><h3>Aucun mouvement enregistré</h3><p>Les individualisations, déplacements et changements de statut apparaîtront ici.</p></div>';return}
+ if(!rows.length){container.innerHTML='<div class="card empty"><div class="empty-icon">🕘</div><h3>Aucun mouvement enregistré</h3><p>Les numérotations, déplacements et changements de statut apparaîtront ici.</p></div>';return}
  rows.forEach(m=>{
   const card=document.createElement("article");card.className="movement-card";
   const details=[];
   if(m.quantite!==null&&m.quantite!==undefined)details.push("Quantité : "+m.quantite);
   if(m.emplacement_depart||m.emplacement_arrivee)details.push("Emplacement : "+locationName(m.emplacement_depart)+" → "+locationName(m.emplacement_arrivee));
-  card.innerHTML='<div class="movement-meta">'+escapeHTML(formatMovementDate(m.date_mouvement))+'</div><h3>'+escapeHTML(m.type)+'</h3><p><strong>'+escapeHTML(movementWineName(m))+'</strong></p><p class="muted">'+details.map(escapeHTML).join(" · ")+'</p>'+(m.commentaire?'<p class="muted">'+escapeHTML(m.commentaire)+'</p>':"");
+  card.innerHTML='<div class="movement-meta">'+escapeHTML(formatMovementDate(m.date_mouvement))+'</div><h3>'+escapeHTML(m.type==="Individualisation"?"Numérotation":m.type)+'</h3><p><strong>'+escapeHTML(movementWineName(m))+'</strong></p><p class="muted">'+details.map(escapeHTML).join(" · ")+'</p>'+(m.commentaire?'<p class="muted">'+escapeHTML(m.commentaire)+'</p>':"");
   container.appendChild(card);
  });
 }
@@ -1403,7 +1445,7 @@ function renderAging(){
   button.onclick=()=>{agingFilter=key;renderAging()};filters.appendChild(button);
  });
  const rows=lots.filter(l=>!agingFilter||agingState(l)===agingFilter);
- if(!rows.length){container.innerHTML='<div class="card empty"><div class="empty-icon">🍷</div><h3>Aucun vin ici</h3><p>Aucun lot encore en cave ne correspond.</p></div>';return}
+ if(!rows.length){container.innerHTML='<div class="card empty"><div class="empty-icon">🍷</div><h3>Aucun vin ici</h3><p>Aucune bouteille en cave ne correspond.</p></div>';return}
  rows.forEach(lot=>{
   const state=AGING[agingState(lot)],card=document.createElement("article");card.className="lot-card";
   const details=[
@@ -1414,7 +1456,7 @@ function renderAging(){
   ].filter(Boolean);
   card.innerHTML='<div class="lot-content"><span class="pill">'+state.icon+" "+escapeHTML(state.label)+'</span><h3>'+escapeHTML(lotLabel(lot))+'</h3><div class="details">'+details.map(escapeHTML).join("<br>")+'</div><div class="actions"><button data-taste>Déguster</button><button class="secondary" data-dates>Modifier les dates</button></div></div>';
   card.querySelector("[data-taste]").onclick=()=>{showTab("tastings",tabButton("tastings"));openTastingForm(null,lot)};
-  card.querySelector("[data-dates]").onclick=()=>{showTab("lots",tabButton("lots"));openLotForm(lot)};
+  card.querySelector("[data-dates]").onclick=()=>{openWine(lot.vin_id);openLotForm(lot)};
   container.appendChild(card);
  });
 }
@@ -1426,8 +1468,8 @@ function renderDashboardAlerts(){
    return '<div class="row"><div><strong>'+escapeHTML(lotLabel(l))+'</strong><div class="muted">'+lotRemaining(l)+' bouteille(s) · '+escapeHTML(date(l))+'</div></div><span class="pill">'+s.icon+" "+escapeHTML(s.label)+'</span></div>';
   }).join("")+(rows.length>8?'<p class="muted">Et '+(rows.length-8)+' autre(s) dans « À boire, à garder ».</p>':""):'<p class="muted">'+empty+'</p>';
  };
- fill("dashboardAlerts",["passe","bientot"],l=>"avant le "+formatDate(l.fin_degustation),"Aucune bouteille à boire dans les 6 prochains mois, d’après les dates renseignées dans tes lots.");
- fill("dashboardKeep",["garde"],l=>"à partir du "+formatDate(l.debut_degustation),"Aucun vin à conserver, d’après les dates renseignées dans tes lots.");
+ fill("dashboardAlerts",["passe","bientot"],l=>"avant le "+formatDate(l.fin_degustation),"Aucune bouteille à boire dans les 6 prochains mois, d’après les dates renseignées dans tes achats.");
+ fill("dashboardKeep",["garde"],l=>"à partir du "+formatDate(l.debut_degustation),"Aucun vin à conserver, d’après les dates renseignées dans tes achats.");
 }
 
 // ==========================================
@@ -1463,8 +1505,8 @@ function fillTastingSources(selected=""){
   items.forEach(([value,text])=>{const o=document.createElement("option");o.value=value;o.textContent=text;g.appendChild(o)});
   select.appendChild(g);
  };
- group("Stock groupé",lots.filter(l=>Number(l.quantite_stock)>0).map(l=>["lot:"+l.id,lotLabel(l)+" ("+l.quantite_stock+" en stock groupé)"]));
- group("Bouteilles individuelles",currentBottles.filter(b=>["en_cave","ouverte"].includes(b.statut)&&lots.some(l=>l.id===b.lot_id)).map(b=>{
+ group("Sans numéro",lots.filter(l=>Number(l.quantite_stock)>0).map(l=>["lot:"+l.id,lotLabel(l)+" ("+l.quantite_stock+" sans numéro)"]));
+ group("Bouteilles numérotées",currentBottles.filter(b=>["en_cave","ouverte"].includes(b.statut)&&lots.some(l=>l.id===b.lot_id)).map(b=>{
   const lot=currentLots.find(l=>l.id===b.lot_id);
   return ["btl:"+b.id,lotLabel(lot)+" · n° "+b.numero_lot+(b.statut==="ouverte"?" (ouverte)":"")+(b.emplacement_id?" · "+locationName(b.emplacement_id):"")];
  }));
@@ -1582,7 +1624,7 @@ function renderPurchases(){
  const select=document.getElementById("purchaseYear"),previous=select.value;
  const entries=[
   ...currentLots.map(l=>({date:l.date_achat,title:lotLabel(l),info:"Achat de vin · "+l.quantite_achetee+" bouteille(s)"+(l.fournisseur?" · "+l.fournisseur:""),amount:l.prix_unitaire===null?null:Number(l.prix_unitaire)*Number(l.quantite_achetee),wine:true})),
-  ...currentExpenses.map(d=>({date:d.date_depense,title:d.categorie||"Dépense",info:[d.fournisseur,d.lot_id?"Lot : "+lotLabel(currentLots.find(l=>l.id===d.lot_id)):"Dépense générale",d.commentaire].filter(Boolean).join(" · "),amount:Number(d.montant),expense:d}))
+  ...currentExpenses.map(d=>({date:d.date_depense,title:d.categorie||"Dépense",info:[d.fournisseur,d.lot_id?"Achat : "+lotLabel(currentLots.find(l=>l.id===d.lot_id)):"Dépense générale",d.commentaire].filter(Boolean).join(" · "),amount:Number(d.montant),expense:d}))
  ].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
  const years=[...new Set(entries.map(e=>e.date?.slice(0,4)).filter(Boolean))].sort().reverse();
  select.innerHTML='<option value="">Toutes les années</option>'+years.map(y=>'<option>'+escapeHTML(y)+'</option>').join("");
@@ -1593,7 +1635,7 @@ function renderPurchases(){
  document.getElementById("purchaseWineTotal").textContent=euro(wine);
  document.getElementById("purchaseExpenseTotal").textContent=euro(other);
  document.getElementById("purchaseGrandTotal").textContent=euro(wine+other);
- document.getElementById("purchaseWarning").textContent=missing?missing+" lot(s) sans prix d'achat ne sont pas comptés.":"";
+ document.getElementById("purchaseWarning").textContent=missing?missing+" achat(s) sans prix ne sont pas comptés.":"";
  const container=document.getElementById("purchaseList");container.innerHTML="";
  if(!rows.length){container.innerHTML='<p class="muted">Aucun achat ni dépense sur cette période.</p>';return}
  rows.forEach(e=>{
@@ -1611,7 +1653,7 @@ function openExpenseForm(expense=null){
  const categories=[...EXPENSE_CATEGORIES];
  if(expense?.categorie&&!categories.includes(expense.categorie))categories.push(expense.categorie);
  document.getElementById("expenseCategory").innerHTML='<option value="">Non renseignée</option>'+categories.map(c=>'<option>'+escapeHTML(c)+'</option>').join("");
- document.getElementById("expenseLot").innerHTML='<option value="">Aucun lot (dépense générale)</option>'+currentLots.map(l=>'<option value="'+escapeHTML(l.id)+'">'+escapeHTML(lotLabel(l)+(l.date_achat?" · acheté le "+formatDate(l.date_achat):""))+'</option>').join("");
+ document.getElementById("expenseLot").innerHTML='<option value="">Aucun (dépense générale)</option>'+currentLots.map(l=>'<option value="'+escapeHTML(l.id)+'">'+escapeHTML(lotLabel(l)+(l.date_achat?" · acheté le "+formatDate(l.date_achat):""))+'</option>').join("");
  document.getElementById("expenseFormTitle").textContent=expense?"Modifier une dépense":"Ajouter une dépense";
  document.getElementById("expenseDate").value=expense?.date_depense||today();
  document.getElementById("expenseAmount").value=expense?.montant??"";
@@ -1916,7 +1958,8 @@ async function renderScanResults(matches,best=null){
  for(const {wine} of matches){
   const stock=wineStock(wine),open=currentBottles.find(b=>b.statut==="ouverte"&&currentLots.some(l=>l.id===b.lot_id&&l.vin_id===wine.id));
   const card=document.createElement("article");card.className="wine-card";
-  card.innerHTML='<div class="wine-no-photo">🍷</div><div class="wine-content">'+(wine===best?'<span class="pill">✅ Meilleure correspondance</span>':"")+'<h3>'+escapeHTML(wine.nom+(wine.millesime?" – "+wine.millesime:""))+'</h3><div class="details">'+[wine.domaine,wine.cuvee,wine.appellation,wine.couleur].filter(Boolean).map(escapeHTML).join(" · ")+'<br><strong>'+(stock?stock+" bouteille(s) en cave":"Plus de bouteille en cave")+(open?" · une bouteille ouverte":"")+'</strong>'+winePlaces(wine).map(p=>"<br>"+escapeHTML(p)).join("")+'</div>'+(stock||open?'<div class="actions"><button data-drink>🍷 Je la bois</button></div>':"")+'</div>';
+  card.innerHTML='<div class="wine-no-photo">🍷</div><div class="wine-content">'+(wine===best?'<span class="pill">✅ Meilleure correspondance</span>':"")+'<h3>'+escapeHTML(wine.nom+(wine.millesime?" – "+wine.millesime:""))+'</h3><div class="details">'+[wine.domaine,wine.cuvee,wine.appellation,wine.couleur].filter(Boolean).map(escapeHTML).join(" · ")+'<br><strong>'+(stock?stock+" bouteille(s) en cave":"Plus de bouteille en cave")+(open?" · une bouteille ouverte":"")+'</strong>'+winePlaces(wine).map(p=>"<br>"+escapeHTML(p)).join("")+'</div>'+'<div class="actions">'+(stock||open?'<button data-drink>🍷 Je la bois</button>':"")+'<button class="secondary" data-open>Ouvrir la fiche</button></div></div>';
+  card.querySelector("[data-open]").onclick=()=>openWine(wine.id);
   const drink=card.querySelector("[data-drink]");
   if(drink)drink.onclick=()=>drinkWine(wine);
   container.appendChild(card);
@@ -2065,14 +2108,14 @@ function renderPlanDetail(){
  const loc=currentLocations.find(l=>l.id===planLocationId);if(!loc){closePlanDetail();return}
  const fill=locationFill(loc),rows=[];
  currentLots.forEach(lot=>{
-  if(lot.emplacement_id===loc.id&&Number(lot.quantite_stock)>0)rows.push([lotLabel(lot),lot.quantite_stock+" en stock groupé"]);
+  if(lot.emplacement_id===loc.id&&Number(lot.quantite_stock)>0)rows.push([lotLabel(lot),lot.quantite_stock+" sans numéro"]);
   const bottles=lotBottles(lot).filter(b=>b.emplacement_id===loc.id&&b.statut==="en_cave");
   if(bottles.length)rows.push([lotLabel(lot),bottles.length+" bouteille(s) : n° "+bottles.map(b=>b.numero_lot).sort((a,b)=>a-b).join(", ")]);
  });
  document.getElementById("planTitle").textContent=locationName(loc.id)+" ("+fill.text+")";
  document.getElementById("planContent").innerHTML=rows.length?rows.map(r=>'<div class="row"><strong>'+escapeHTML(r[0])+'</strong><span class="muted">'+escapeHTML(r[1])+'</span></div>').join(""):'<p class="muted">Cet emplacement est vide.</p>';
  const select=document.getElementById("planSource"),previous=select.value;
- select.innerHTML='<option value="">Choisir des bouteilles</option>'+currentLots.filter(l=>Number(l.quantite_stock)>0&&l.emplacement_id!==loc.id).map(l=>'<option value="lot:'+escapeHTML(l.id)+'">'+escapeHTML(lotLabel(l)+" ("+l.quantite_stock+" en stock groupé, "+(l.emplacement_id?locationName(l.emplacement_id):"non rangées")+")")+'</option>').join("")+currentBottles.filter(b=>b.statut==="en_cave"&&b.emplacement_id!==loc.id).map(b=>'<option value="btl:'+escapeHTML(b.id)+'">'+escapeHTML(lotLabel(currentLots.find(l=>l.id===b.lot_id))+" · n° "+b.numero_lot+" ("+(b.emplacement_id?locationName(b.emplacement_id):"non rangée")+")")+'</option>').join("");
+ select.innerHTML='<option value="">Choisir des bouteilles</option>'+currentLots.filter(l=>Number(l.quantite_stock)>0&&l.emplacement_id!==loc.id).map(l=>'<option value="lot:'+escapeHTML(l.id)+'">'+escapeHTML(lotLabel(l)+" ("+l.quantite_stock+" sans numéro, "+(l.emplacement_id?locationName(l.emplacement_id):"non rangées")+")")+'</option>').join("")+currentBottles.filter(b=>b.statut==="en_cave"&&b.emplacement_id!==loc.id).map(b=>'<option value="btl:'+escapeHTML(b.id)+'">'+escapeHTML(lotLabel(currentLots.find(l=>l.id===b.lot_id))+" · n° "+b.numero_lot+" ("+(b.emplacement_id?locationName(b.emplacement_id):"non rangée")+")")+'</option>').join("");
  select.value=previous;if(select.selectedIndex<0)select.value="";
  updatePlanQuantity();document.getElementById("planDetail").classList.remove("hidden");
 }
@@ -2096,11 +2139,11 @@ async function storeInLocation(){
   movement={lot_id:bottle.lot_id,bouteille_id:bottle.id,type:"Déplacement",quantite:1,emplacement_depart:bottle.emplacement_id||null,emplacement_arrivee:loc.id,commentaire:"Déplacement de la bouteille n° "+bottle.numero_lot+"."};
  }else if(quantity===Number(lot.quantite_stock)){
   ({error}=await db.from("lots_achat").update({emplacement_id:loc.id}).eq("id",lot.id));
-  movement={lot_id:lot.id,bouteille_id:null,type:"Déplacement",quantite:quantity,emplacement_depart:lot.emplacement_id||null,emplacement_arrivee:loc.id,commentaire:"Déplacement du stock groupé."};
+  movement={lot_id:lot.id,bouteille_id:null,type:"Déplacement",quantite:quantity,emplacement_depart:lot.emplacement_id||null,emplacement_arrivee:loc.id,commentaire:"Déplacement des bouteilles sans numéro."};
  }else{
-  // Une partie du lot change de place : ces bouteilles deviennent individuelles.
+  // Une partie du lot change de place : ces bouteilles deviennent numérotées.
   ({error}=await db.rpc("individualiser_bouteilles",{p_lot_id:lot.id,p_quantite:quantity,p_emplacement_id:loc.id}));
-  movement={lot_id:lot.id,bouteille_id:null,type:"Individualisation",quantite:quantity,emplacement_depart:lot.emplacement_id||null,emplacement_arrivee:loc.id,commentaire:quantity+" bouteille(s) individualisée(s) et rangée(s)."};
+  movement={lot_id:lot.id,bouteille_id:null,type:"Individualisation",quantite:quantity,emplacement_depart:lot.emplacement_id||null,emplacement_arrivee:loc.id,commentaire:quantity+" bouteille(s) numérotée(s) et rangée(s)."};
  }
  button.disabled=false;
  if(error)return fail("Erreur : "+frError(error));
@@ -2292,7 +2335,7 @@ async function openImport(file){
   const {rows,errors}=readImport(table);importRows=rows;
   const duplicates=rows.filter(r=>r.duplicate).length;
   showMessage("importMessage",rows.length?"":"Aucune bouteille à importer dans ce fichier.","error");
-  preview.innerHTML=(errors.length?'<div class="error">'+errors.length+" ligne(s) ignorée(s) :<br>"+errors.slice(0,10).map(escapeHTML).join("<br>")+(errors.length>10?"<br>…":"")+'</div>':"")+(rows.length?'<div class="plan-scroll"><table class="data"><thead><tr><th>Vin</th><th>Millésime</th><th>Quantité</th><th>Prix</th><th>Achat</th><th>Emplacement</th></tr></thead><tbody>'+rows.slice(0,50).map(r=>'<tr><td>'+escapeHTML([r.wine.nom,r.wine.domaine].filter(Boolean).join(", "))+(r.duplicate?' <span class="pill">Déjà présent ?</span>':"")+'</td><td>'+escapeHTML(r.wine.millesime??"—")+'</td><td>'+r.lot.quantite+'</td><td>'+escapeHTML(euro(r.lot.prix_unitaire))+'</td><td>'+escapeHTML(formatDate(r.lot.date_achat))+'</td><td>'+escapeHTML(r.place||"—")+'</td></tr>').join("")+'</tbody></table></div>'+(rows.length>50?'<p class="muted">Aperçu des 50 premiers lots sur '+rows.length+'.</p>':"")+(duplicates?'<label class="check"><input id="importSkip" type="checkbox" checked onchange="updateImportButton()"> Ignorer les '+duplicates+' lot(s) qui semblent déjà présents</label>':"")+'<button id="confirmImportBtn" onclick="confirmImport()"></button>':"");
+  preview.innerHTML=(errors.length?'<div class="error">'+errors.length+" ligne(s) ignorée(s) :<br>"+errors.slice(0,10).map(escapeHTML).join("<br>")+(errors.length>10?"<br>…":"")+'</div>':"")+(rows.length?'<div class="plan-scroll"><table class="data"><thead><tr><th>Vin</th><th>Millésime</th><th>Quantité</th><th>Prix</th><th>Achat</th><th>Emplacement</th></tr></thead><tbody>'+rows.slice(0,50).map(r=>'<tr><td>'+escapeHTML([r.wine.nom,r.wine.domaine].filter(Boolean).join(", "))+(r.duplicate?' <span class="pill">Déjà présent ?</span>':"")+'</td><td>'+escapeHTML(r.wine.millesime??"—")+'</td><td>'+r.lot.quantite+'</td><td>'+escapeHTML(euro(r.lot.prix_unitaire))+'</td><td>'+escapeHTML(formatDate(r.lot.date_achat))+'</td><td>'+escapeHTML(r.place||"—")+'</td></tr>').join("")+'</tbody></table></div>'+(rows.length>50?'<p class="muted">Aperçu des 50 premiers achats sur '+rows.length+'.</p>':"")+(duplicates?'<label class="check"><input id="importSkip" type="checkbox" checked onchange="updateImportButton()"> Ignorer les '+duplicates+' achat(s) qui semblent déjà présents</label>':"")+'<button id="confirmImportBtn" onclick="confirmImport()"></button>':"");
   if(rows.length)updateImportButton();
  }catch(error){showMessage("importMessage","Import impossible : "+frError(error)+".","error")}
  setFileButton("importBtn",false);
@@ -2339,7 +2382,7 @@ async function confirmImport(){
   });
   await insertAll("zones",newZones,created);await insertAll("emplacements",newPlaces,created);await insertAll("vins",newWines,created);await insertAll("lots_achat",lots,created);
   importRows=[];document.getElementById("importPreview").innerHTML="";
-  showMessage("importMessage",lots.reduce((s,l)=>s+l.quantite_stock,0)+" bouteille(s) importée(s) : "+lots.length+" lot(s), dont "+newWines.length+" nouveau(x) vin(s).","success");
+  showMessage("importMessage",lots.reduce((s,l)=>s+l.quantite_stock,0)+" bouteille(s) importée(s) : "+lots.length+" achat(s), dont "+newWines.length+" nouveau(x) vin(s).","success");
  }catch(error){
   // Tout ou rien : on retire ce que cet import vient de créer.
   let clean=true;
@@ -2362,21 +2405,20 @@ function tabButton(id){return document.querySelector(".tabs button[onclick*=\"'"
 async function refreshCave(){
  await loadWines();await loadLots();await loadBottles();await loadTastings();await loadExpenses();await loadCaveDashboard();
 }
-function showTab(id,button){
+function showTab(id,button,keepWine=false){
+ if(!keepWine)closeWine();
  if(id!=="scan")stopCamera();
  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
  document.querySelectorAll(".tabs button").forEach(el=>el.classList.remove("active"));
  button?.classList.add("active");
- if(id==="wines")loadWines();
- if(id==="lots"){loadWines().then(loadLots)}
- if(id==="bottles"){loadWines().then(loadLots).then(loadBottles)}
  if(id==="storage")loadZones().then(loadLocations);
  if(id==="history")loadMovements();
- if(["dashboard","aging","purchases","statistics","scan","tastings"].includes(id))refreshCave();
+ if(["wines","dashboard","aging","purchases","statistics","scan","tastings"].includes(id))refreshCave();
  if(id==="settings")fillSettings();
 }
 function showDefaultTab(){
+ closeWine();
  stopCamera();
  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
  document.getElementById("dashboard").classList.remove("hidden");
