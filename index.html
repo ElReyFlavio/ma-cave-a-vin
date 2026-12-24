@@ -72,6 +72,8 @@ textarea{resize:vertical}
 .movement-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .section-gap{margin-top:16px}
+#agingMessage:not(:empty){margin:0 0 14px}
+.scan-search{display:block;margin-top:16px}
 label[for=purchaseYear]{display:block;margin-top:12px}
 #backupBtn{margin-top:8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
@@ -131,7 +133,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
   <div class="card">
    <div class="topline">
     <div><p class="muted">Vous êtes dans :</p><h2 class="section-title" id="selectedCaveName"></h2><p class="muted" id="selectedCaveDescription"></p></div>
-    <button class="secondary" onclick="backToCaves()">← Changer de cave</button>
+    <div class="actions"><button onclick="openScan()">📷 Scanner une étiquette</button><button class="secondary" onclick="backToCaves()">← Changer de cave</button></div>
    </div>
   </div>
 
@@ -248,7 +250,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
      <div><label>Numéro dans le lot</label><input id="bottleNumber" disabled></div>
      <div><label>Statut</label>
       <select id="bottleStatus">
-       <option value="en_cave">En cave</option><option value="ouverte">Ouverte</option><option value="consommee">Dégustée</option><option value="offerte">Offerte</option><option value="perdue">Perdue ou cassée</option>
+       <option value="en_cave">En cave</option><option value="ouverte">Ouverte</option><option value="consommee">Bue</option><option value="offerte">Offerte</option><option value="perdue">Perdue ou cassée</option>
       </select>
      </div>
      <div class="full"><label>Emplacement individuel</label><select id="bottleLocation"><option value="">Aucun emplacement</option></select><p class="muted">Cette modification concerne uniquement cette bouteille.</p></div>
@@ -292,12 +294,32 @@ label[for=purchaseYear]{display:block;margin-top:12px}
    <div id="locationList" class="storage-grid"></div>
   </section>
 
+  <!-- SCANNER UNE ÉTIQUETTE -->
+  <section id="scan" class="tab hidden">
+   <div class="card">
+    <h2>Scanner une étiquette</h2>
+    <p class="muted">Prends l'étiquette bien de face, avec de la lumière et le nom du vin lisible. La photo est lue sur ton appareil et n'est pas enregistrée.</p>
+    <div class="actions">
+     <button id="scanCameraBtn" onclick="document.getElementById('scanCamera').click()">📷 Prendre une photo</button>
+     <button id="scanGalleryBtn" class="secondary" onclick="document.getElementById('scanGallery').click()">Choisir une photo</button>
+    </div>
+    <input id="scanCamera" class="hidden" type="file" accept="image/*" capture="environment">
+    <input id="scanGallery" class="hidden" type="file" accept="image/*">
+    <img id="scanPreview" class="photo-preview hidden" alt="Étiquette photographiée">
+    <div id="scanMessage" class="message" role="status"></div>
+    <details id="scanTextBox" class="muted hidden"><summary>Texte lu sur l'étiquette</summary><p id="scanText"></p></details>
+    <label for="scanSearch" class="scan-search">Ou cherche le vin par son nom</label><input id="scanSearch" type="search" placeholder="Nom, domaine, appellation, millésime..." oninput="searchWines()">
+   </div>
+   <div id="scanResults" class="wine-grid"></div>
+  </section>
+
   <!-- GARDE ET DÉGUSTATION -->
   <section id="aging" class="tab hidden">
    <div class="card">
     <div class="topline"><div><h2>Garde et dégustation</h2><p class="muted">Les vins encore en cave, classés selon les dates renseignées dans leurs lots.</p></div><button onclick="openTastingForm()">+ Noter une dégustation</button></div>
     <div id="agingFilters" class="filters"></div>
    </div>
+   <div id="agingMessage" class="message" role="status"></div>
    <div id="tastingForm" class="card hidden">
     <h2 id="tastingFormTitle">Noter une dégustation</h2>
     <div class="form-grid">
@@ -306,7 +328,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
      <div><label for="tastingNote">Note sur 20</label><input id="tastingNote" type="number" min="0" max="20" step="0.5" placeholder="Ex. 15,5"></div>
      <div class="full"><label for="tastingAromas">Arômes</label><input id="tastingAromas" placeholder="Fruits rouges, sous-bois, vanille..."></div>
      <div class="full"><label for="tastingComment">Commentaire</label><textarea id="tastingComment" rows="3" placeholder="Accord, occasion, impressions..."></textarea></div>
-     <div class="full" id="tastingActionBlock"><label for="tastingAction">Que devient la bouteille ?</label><select id="tastingAction"><option value="consommee">Terminée : la sortir du stock</option><option value="ouverte">Ouverte, pas encore terminée</option><option value="">Ne rien changer au stock</option></select></div>
+     <div class="full" id="tastingActionBlock"><label for="tastingAction">Que devient la bouteille ?</label><select id="tastingAction"><option value="consommee">Bue : la sortir du stock</option><option value="ouverte">Ouverte, pas encore terminée</option><option value="">Ne rien changer au stock</option></select></div>
     </div>
     <button id="saveTastingBtn" onclick="saveTasting()">Enregistrer la dégustation</button>
     <button class="secondary" onclick="closeTastingForm()">Annuler</button>
@@ -360,7 +382,7 @@ label[for=purchaseYear]{display:block;margin-top:12px}
      <div class="stat"><strong id="statStock">0</strong><span>Bouteilles en cave</span></div>
      <div class="stat"><strong id="statCost">—</strong><span>Prix d'achat du stock</span></div>
      <div class="stat"><strong id="statValue">—</strong><span>Valeur estimée du stock</span></div>
-     <div class="stat"><strong id="statOut">0</strong><span>Bouteilles dégustées</span></div>
+     <div class="stat"><strong id="statOut">0</strong><span>Bouteilles bues</span></div>
      <div class="stat"><strong id="statNote">—</strong><span>Note moyenne sur 20</span></div>
     </div>
     <p id="statWarning" class="muted"></p>
@@ -443,7 +465,7 @@ function today(){return isoDate(new Date())}
 function formatDate(value){return value?value.slice(0,10).split("-").reverse().join("/"):"—"}
 function formatNumber(value){return Number(value).toLocaleString("fr-FR",{maximumFractionDigits:1})}
 // Statuts acceptés par la base (contrainte CHECK de la table bouteilles)
-const STATUS_LABELS={en_cave:"En cave",ouverte:"Ouverte",consommee:"Dégustée",offerte:"Offerte",perdue:"Perdue ou cassée"};
+const STATUS_LABELS={en_cave:"En cave",ouverte:"Ouverte",consommee:"Bue",offerte:"Offerte",perdue:"Perdue ou cassée"};
 function statusLabel(value){return STATUS_LABELS[value]||value}
 function wineForLot(lot){return currentWines.find(w=>w.id===lot.vin_id)}
 function locationName(id){
@@ -535,7 +557,7 @@ async function selectCave(cave){
  selectedCave=cave;historyBottleId=null;currentMovements=[];
  document.getElementById("caveSelection").classList.add("hidden");
  document.getElementById("caveWorkspace").classList.remove("hidden");
- agingFilter=null;currentTastings=[];currentExpenses=[];
+ scanRun++;document.getElementById("agingMessage").textContent="";agingFilter=null;currentTastings=[];currentExpenses=[];
  showCaveHeader();
  showDefaultTab();
  await loadWines();
@@ -1030,6 +1052,13 @@ function openBottleForm(bottle){
  document.getElementById("bottleForm").classList.remove("hidden");
  document.getElementById("bottleForm").scrollIntoView({behavior:"smooth"});
 }
+// Les dates proposées sont celles du jour, et restent modifiables.
+document.getElementById("bottleStatus").addEventListener("change",e=>{
+ const status=e.target.value,open=document.getElementById("bottleOpenDate"),exit=document.getElementById("bottleExitDate");
+ if(status==="en_cave"){open.value="";exit.value="";return}
+ if(["ouverte","consommee"].includes(status)&&!open.value)open.value=today();
+ if(status!=="ouverte"&&!exit.value)exit.value=today();
+});
 function closeBottleForm(){
  document.getElementById("bottleForm").classList.add("hidden");editingBottleId=null;
 }
@@ -1227,7 +1256,9 @@ function renderTastings(){
   container.appendChild(row);
  });
 }
+let tastingWineId=null; // vin scanné : la liste ne propose que ses bouteilles
 function fillTastingSources(selected=""){
+ const lots=currentLots.filter(l=>!tastingWineId||l.vin_id===tastingWineId);
  const select=document.getElementById("tastingSource");select.innerHTML='<option value="">Choisir un vin</option>';
  const group=(label,items)=>{
   if(!items.length)return;
@@ -1235,14 +1266,15 @@ function fillTastingSources(selected=""){
   items.forEach(([value,text])=>{const o=document.createElement("option");o.value=value;o.textContent=text;g.appendChild(o)});
   select.appendChild(g);
  };
- group("Stock groupé",currentLots.filter(l=>Number(l.quantite_stock)>0).map(l=>["lot:"+l.id,lotLabel(l)+" ("+l.quantite_stock+" en stock groupé)"]));
- group("Bouteilles individuelles",currentBottles.filter(b=>["en_cave","ouverte"].includes(b.statut)).map(b=>{
+ group("Stock groupé",lots.filter(l=>Number(l.quantite_stock)>0).map(l=>["lot:"+l.id,lotLabel(l)+" ("+l.quantite_stock+" en stock groupé)"]));
+ group("Bouteilles individuelles",currentBottles.filter(b=>["en_cave","ouverte"].includes(b.statut)&&lots.some(l=>l.id===b.lot_id)).map(b=>{
   const lot=currentLots.find(l=>l.id===b.lot_id);
-  return ["btl:"+b.id,lotLabel(lot)+" · n° "+b.numero_lot+(b.statut==="ouverte"?" (ouverte)":"")];
+  return ["btl:"+b.id,lotLabel(lot)+" · n° "+b.numero_lot+(b.statut==="ouverte"?" (ouverte)":"")+(b.emplacement_id?" · "+locationName(b.emplacement_id):"")];
  }));
  select.value=selected;
 }
-function openTastingForm(tasting=null,lot=null){
+function openTastingForm(tasting=null,lot=null,wine=null){
+ tastingWineId=wine?.id||null;document.getElementById("agingMessage").textContent="";
  editingTastingId=tasting?.id||null;
  const select=document.getElementById("tastingSource");
  if(tasting){
@@ -1289,6 +1321,7 @@ async function saveTasting(){
  const id=source.slice(4);
  let bottle=source.startsWith("btl:")?currentBottles.find(b=>b.id===id):null;
  const lotId=bottle?bottle.lot_id:id;
+ let saved=false;
  button.disabled=true;
  try{
   // Depuis le stock groupé, on isole d'abord une bouteille pour pouvoir la sortir du stock.
@@ -1313,10 +1346,15 @@ async function saveTasting(){
     if(movementError)alert("La dégustation est enregistrée, mais pas l'historique : "+movementError);
    }
   }
-  closeTastingForm();
+  closeTastingForm();saved=true;
  }catch(error){fail("Erreur : "+error.message)}
  finally{button.disabled=false}
  await loadLots();await loadBottles();await loadTastings();await loadCaveDashboard();
+ if(saved){
+  const lot=currentLots.find(l=>l.id===lotId),wine=lot?wineForLot(lot):null;
+  showMessage("agingMessage","✅ Dégustation enregistrée : "+lotLabel(lot)+"."+(wine?" Il reste "+wineStock(wine)+" bouteille(s) en cave.":""),"success");
+  document.getElementById("agingMessage").scrollIntoView({behavior:"smooth",block:"center"});
+ }
 }
 async function deleteTasting(tasting){
  if(!confirm("Supprimer cette note de dégustation ? Le statut de la bouteille ne changera pas."))return;
@@ -1541,6 +1579,190 @@ async function exportBackup(){
 }
 
 // ==========================================
+// SCANNER UNE ÉTIQUETTE
+// ==========================================
+// Lecture du texte dans le navigateur avec Tesseract.js (gratuit, sans clé),
+// puis comparaison avec les vins de la cave sélectionnée.
+const OCR_URL="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+let ocrWorkerPromise=null,scanRun=0,scanResultRun=0;
+function normalizeText(value){
+ return String(value??"").replace(/œ/gi,"oe").replace(/æ/gi,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
+// Mots présents sur presque toutes les étiquettes : ils n'aident pas à reconnaître un vin.
+const LABEL_STOPWORDS=new Set("chateau domaine maison clos cave caves vin vins wine grand grande cru crus premier appellation origine controlee protegee aoc aop igp mis mise bouteille propriete produit product france vol les des del the and sur sous par pour dans aux une son".split(" "));
+function wineTokens(wine){
+ const tokens=new Map();
+ [["nom",3],["domaine",3],["cuvee",2],["appellation",2],["classification",.5],["region",.5],["cepages",.5]].forEach(([field,weight])=>{
+  normalizeText(wine[field]).split(" ").forEach(word=>{
+   if(word.length<3||LABEL_STOPWORDS.has(word)||/^\d+$/.test(word))return;
+   tokens.set(word,Math.max(tokens.get(word)||0,weight));
+  });
+ });
+ return tokens;
+}
+function editDistance(a,b){
+ let row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const next=[i];
+  for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+  row=next;
+ }
+ return row[b.length];
+}
+function wordMatch(word,read,joined){
+ if(read.includes(word)||(word.length>=6&&joined.includes(word)))return 1;
+ if(word.length<4)return 0;
+ let best=0;
+ read.forEach(r=>{
+  if(Math.abs(r.length-word.length)>2)return;
+  best=Math.max(best,1-editDistance(word,r)/Math.max(word.length,r.length));
+ });
+ return best>=(word.length<6?.75:.7)?best:0;
+}
+function matchWines(text){
+ const read=[...new Set(normalizeText(text).split(" "))].filter(w=>w.length>=3),joined=normalizeText(text).replace(/ /g,"");
+ const years=read.filter(w=>/^(19|20)\d\d$/.test(w)).map(Number);
+ const all=currentWines.map(wine=>({wine,tokens:wineTokens(wine)})),frequency=new Map();
+ all.forEach(({tokens})=>tokens.forEach((_,word)=>frequency.set(word,(frequency.get(word)||0)+1)));
+ return all.map(({wine,tokens})=>{
+  let total=0,found=0;
+  tokens.forEach((weight,word)=>{
+   // Un mot partagé par plusieurs vins de la cave compte moins qu'un mot unique.
+   const w=weight/Math.sqrt(frequency.get(word));
+   total+=w;found+=w*wordMatch(word,read,joined);
+  });
+  let score=total?found/total:0;
+  if(score&&wine.millesime&&years.length)score+=years.includes(wine.millesime)?.15:-.15;
+  return {wine,score};
+ }).filter(x=>x.score>=.3).sort((a,b)=>b.score-a.score||wineStock(b.wine)-wineStock(a.wine)).slice(0,6);
+}
+function wineLots(wine){return lotsInCellar().filter(l=>l.vin_id===wine.id)}
+function wineStock(wine){return wineLots(wine).reduce((s,l)=>s+lotRemaining(l),0)}
+function winePlaces(wine){
+ const places=new Map(),add=(id,n)=>{if(n){const k=id?locationName(id):"Emplacement non renseigné";places.set(k,(places.get(k)||0)+n)}};
+ wineLots(wine).forEach(lot=>{
+  add(lot.emplacement_id,Number(lot.quantite_stock||0));
+  lotBottles(lot).filter(b=>b.statut==="en_cave").forEach(b=>add(b.emplacement_id,1));
+ });
+ return [...places].map(([name,n])=>"📍 "+name+" : "+n);
+}
+async function renderScanResults(matches,best=null){
+ const container=document.getElementById("scanResults"),run=++scanResultRun;container.innerHTML="";
+ for(const {wine} of matches){
+  const stock=wineStock(wine),open=currentBottles.find(b=>b.statut==="ouverte"&&currentLots.some(l=>l.id===b.lot_id&&l.vin_id===wine.id));
+  const card=document.createElement("article");card.className="wine-card";
+  card.innerHTML='<div class="wine-no-photo">🍷</div><div class="wine-content">'+(wine===best?'<span class="pill">✅ Meilleure correspondance</span>':"")+'<h3>'+escapeHTML(wine.nom+(wine.millesime?" – "+wine.millesime:""))+'</h3><div class="details">'+[wine.domaine,wine.cuvee,wine.appellation,wine.couleur].filter(Boolean).map(escapeHTML).join(" · ")+'<br><strong>'+(stock?stock+" bouteille(s) en cave":"Plus de bouteille en cave")+(open?" · une bouteille ouverte":"")+'</strong>'+winePlaces(wine).map(p=>"<br>"+escapeHTML(p)).join("")+'</div>'+(stock||open?'<div class="actions"><button data-drink>🍷 Je la bois</button></div>':"")+'</div>';
+  const drink=card.querySelector("[data-drink]");
+  if(drink)drink.onclick=()=>drinkWine(wine);
+  container.appendChild(card);
+  if(wine.photo_path)db.storage.from(PHOTO_BUCKET).createSignedUrl(wine.photo_path,3600).then(({data})=>{
+   if(run!==scanResultRun||!data?.signedUrl)return;
+   const img=document.createElement("img");img.className="wine-photo";img.alt="Étiquette enregistrée";img.src=data.signedUrl;
+   card.querySelector(".wine-no-photo").replaceWith(img);
+  });
+ }
+}
+function drinkWine(wine){
+ const open=currentBottles.find(b=>b.statut==="ouverte"&&currentLots.some(l=>l.id===b.lot_id&&l.vin_id===wine.id));
+ const lot=open?currentLots.find(l=>l.id===open.lot_id):wineLots(wine)[0];
+ showTab("aging",tabButton("aging"));openTastingForm(null,lot,wine);
+}
+function searchWines(){
+ scanRun++;setScanBusy(false);showMessage("scanMessage","");
+ const words=normalizeText(document.getElementById("scanSearch").value).split(" ").filter(Boolean);
+ if(!words.length){renderScanResults([]);return}
+ const matches=currentWines.filter(w=>{
+  const text=normalizeText([w.nom,w.domaine,w.cuvee,w.appellation,w.region,w.couleur,w.cepages,w.millesime,w.code_barres].join(" "));
+  return words.every(word=>text.includes(word));
+ }).slice(0,12);
+ renderScanResults(matches.map(wine=>({wine})));
+ if(!matches.length)showMessage("scanMessage","Aucun vin de cette cave ne correspond.");
+}
+function openScan(){
+ scanRun++;setScanBusy(false);
+ document.getElementById("scanSearch").value="";document.getElementById("scanMessage").textContent="";
+ ["scanPreview","scanTextBox"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ renderScanResults([]);showTab("scan",null);
+}
+function setScanBusy(busy){["scanCameraBtn","scanGalleryBtn"].forEach(id=>document.getElementById(id).disabled=busy)}
+function getOcrWorker(){
+ ocrWorkerPromise??=(async()=>{
+  if(!window.Tesseract)await new Promise((resolve,reject)=>{
+   const script=document.createElement("script");script.src=OCR_URL;script.onload=resolve;
+   script.onerror=()=>{script.remove();reject(new Error("module de lecture inaccessible"))};
+   document.head.appendChild(script);
+  });
+  return Tesseract.createWorker("fra",1,{errorHandler:e=>console.warn(e)});
+ })().catch(error=>{ocrWorkerPromise=null;throw error});
+ return ocrWorkerPromise;
+}
+async function loadScanImage(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const image=new Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("photo illisible"));image.src=url});
+  const ratio=Math.min(1,1800/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement("canvas");
+  canvas.width=Math.round(image.naturalWidth*ratio);canvas.height=Math.round(image.naturalHeight*ratio);
+  canvas.getContext("2d",{willReadFrequently:true}).drawImage(image,0,0,canvas.width,canvas.height);
+  return canvas;
+ }finally{URL.revokeObjectURL(url)}
+}
+// Passe la photo en gris et étire le contraste ; inverted sert aux étiquettes sombres à texte clair.
+function prepareForReading(source,inverted){
+ const canvas=document.createElement("canvas");canvas.width=source.width;canvas.height=source.height;
+ const context=canvas.getContext("2d"),pixels=source.getContext("2d").getImageData(0,0,source.width,source.height),d=pixels.data,histogram=new Array(256).fill(0);
+ for(let i=0;i<d.length;i+=4){d[i]=Math.round(.3*d[i]+.59*d[i+1]+.11*d[i+2]);histogram[d[i]]++}
+ const edge=d.length/4*.02;let low=0,high=255;
+ for(let n=0;low<255&&(n+=histogram[low])<edge;)low++;
+ for(let n=0;high>0&&(n+=histogram[high])<edge;)high--;
+ const range=Math.max(1,high-low);
+ for(let i=0;i<d.length;i+=4){let v=Math.max(0,Math.min(255,(d[i]-low)*255/range));if(inverted)v=255-v;d[i]=d[i+1]=d[i+2]=v}
+ context.putImageData(pixels,0,0);return canvas;
+}
+async function findBarcodeWine(canvas){
+ if(!("BarcodeDetector" in window))return null; // absent sur iPhone : on lit alors seulement le texte
+ try{
+  const codes=await new BarcodeDetector().detect(canvas),clean=v=>String(v??"").replace(/\D/g,"").replace(/^0+/,"");
+  return currentWines.find(w=>clean(w.code_barres)&&codes.some(c=>clean(c.rawValue)===clean(w.code_barres)))||null;
+ }catch{return null}
+}
+async function scanLabel(file){
+ const run=++scanRun,active=()=>run===scanRun,textBox=document.getElementById("scanTextBox");
+ setScanBusy(true);renderScanResults([]);textBox.classList.add("hidden");document.getElementById("scanSearch").value="";
+ showMessage("scanMessage","Lecture de l'étiquette... La première fois, cela peut prendre un peu plus de temps.");
+ try{
+  const image=await loadScanImage(file);if(!active())return;
+  const preview=document.getElementById("scanPreview");preview.src=image.toDataURL("image/jpeg",.7);preview.classList.remove("hidden");
+  const byCode=await findBarcodeWine(image);if(!active())return;
+  if(byCode){
+   renderScanResults([{wine:byCode}],byCode);showMessage("scanMessage","Vin reconnu grâce à son code-barres.","success");return;
+  }
+  const worker=await getOcrWorker();
+  let text="",matches=[];
+  // Chaque lecture complète la précédente ; on s'arrête dès qu'un vin ressort nettement.
+  for(const [mode,inverted] of [["11",false],["3",false],["11",true]]){
+   if(!active())return;
+   await worker.setParameters({tessedit_pageseg_mode:mode});
+   const {data}=await worker.recognize(prepareForReading(image,inverted));
+   text+="\n"+data.text;matches=matchWines(text);
+   if(matches[0]?.score>=.75&&matches[0].score-(matches[1]?.score||0)>=.1)break;
+  }
+  if(!active())return;
+  document.getElementById("scanText").textContent=text.replace(/\s+/g," ").trim()||"Aucun texte lu.";textBox.classList.remove("hidden");
+  const clear=matches.length&&matches[0].score>=.5&&matches[0].score-(matches[1]?.score||0)>=.1;
+  renderScanResults(matches,clear?matches[0].wine:null);
+  if(clear)showMessage("scanMessage","Vin retrouvé. Vérifie que c'est le bon avant de continuer.","success");
+  else if(matches.length)showMessage("scanMessage","Plusieurs vins peuvent correspondre, ou la lecture est incertaine : choisis le bon.");
+  else showMessage("scanMessage","Aucun vin de cette cave reconnu. Reprends la photo de plus près, ou cherche le vin par son nom.","error");
+ }catch(error){
+  if(active())showMessage("scanMessage","Lecture impossible : "+(error?.message||"vérifie ta connexion")+". Tu peux chercher le vin par son nom.","error");
+ }finally{if(active()){setScanBusy(false);document.getElementById("scanMessage").scrollIntoView({behavior:"smooth",block:"start"})}}
+}
+["scanCamera","scanGallery"].forEach(id=>document.getElementById(id).addEventListener("change",e=>{
+ const file=e.target.files[0];e.target.value="";if(file)scanLabel(file);
+}));
+
+// ==========================================
 // NAVIGATION
 // ==========================================
 function tabButton(id){return document.querySelector(".tabs button[onclick*=\"'"+id+"'\"]")}
@@ -1551,13 +1773,13 @@ function showTab(id,button){
  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
  document.querySelectorAll(".tabs button").forEach(el=>el.classList.remove("active"));
- button.classList.add("active");
+ button?.classList.add("active");
  if(id==="wines")loadWines();
  if(id==="lots"){loadWines().then(loadLots)}
  if(id==="bottles"){loadWines().then(loadLots).then(loadBottles)}
  if(id==="storage")loadZones().then(loadLocations);
  if(id==="history")loadMovements();
- if(["dashboard","aging","purchases","statistics"].includes(id))refreshCave();
+ if(["dashboard","aging","purchases","statistics","scan"].includes(id))refreshCave();
  if(id==="settings")fillSettings();
 }
 function showDefaultTab(){
