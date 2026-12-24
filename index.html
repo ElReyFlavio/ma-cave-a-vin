@@ -92,6 +92,15 @@ textarea{resize:vertical}
 .check{display:block;margin:10px 0}.check input{width:auto;margin:0 6px 0 0}
 .banner{border-color:#a84438}
 #agingMessage:not(:empty){margin:0 0 14px}
+.file-button{position:relative;display:inline-block;overflow:hidden;background:#e9e5db;color:var(--green);border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold;font-size:13.333px;text-align:center}
+.file-button.main{background:var(--green);color:white}
+.file-button input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;font-size:16px}
+.file-button input::file-selector-button{cursor:pointer}
+.file-button:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.file-button.busy{opacity:.5;pointer-events:none}
+.actions .file-button{flex:1}
+#cameraBox{margin-top:12px}
+#cameraVideo{display:block;width:100%;max-height:65vh;object-fit:contain;background:#151515;border-radius:10px;margin-bottom:10px}
 .scan-search{display:block;margin-top:16px}
 label[for=purchaseYear]{display:block;margin-top:12px}
 #backupBtn{margin-top:8px}
@@ -364,11 +373,17 @@ label[for=purchaseYear]{display:block;margin-top:12px}
     <h2>Scanner une étiquette</h2>
     <p class="muted">Prends l'étiquette bien de face, avec de la lumière et le nom du vin lisible. La photo est lue sur ton appareil et n'est pas enregistrée.</p>
     <div class="actions">
-     <button id="scanCameraBtn" onclick="document.getElementById('scanCamera').click()">📷 Prendre une photo</button>
-     <button id="scanGalleryBtn" class="secondary" onclick="document.getElementById('scanGallery').click()">Choisir une photo</button>
+     <button id="scanCameraBtn" onclick="openCamera()">📷 Ouvrir la caméra</button>
+     <label id="scanGalleryBtn" class="file-button">Choisir ou prendre une photo<input id="scanGallery" type="file" accept="image/*"></label>
     </div>
-    <input id="scanCamera" class="hidden" type="file" accept="image/*" capture="environment">
-    <input id="scanGallery" class="hidden" type="file" accept="image/*">
+    <div id="cameraBox" class="hidden">
+     <video id="cameraVideo" autoplay muted playsinline></video>
+     <div class="actions">
+      <button onclick="captureLabel()">Lire l'étiquette</button>
+      <button id="cameraSwitchBtn" class="secondary hidden" onclick="switchCamera()">Changer de caméra</button>
+      <button class="secondary" onclick="cancelCamera()">Fermer</button>
+     </div>
+    </div>
     <img id="scanPreview" class="photo-preview hidden" alt="Étiquette photographiée">
     <div id="scanMessage" class="message" role="status"></div>
     <details id="scanTextBox" class="muted hidden"><summary>Texte lu sur l'étiquette</summary><p id="scanText"></p></details>
@@ -486,9 +501,8 @@ label[for=purchaseYear]{display:block;margin-top:12px}
    <div class="card">
     <h2>Importer des bouteilles</h2>
     <p class="muted">Choisis un fichier Excel (.xlsx) ou CSV avec une ligne par vin. Seule la colonne « Vin » est obligatoire. Tu verras un aperçu avant d'enregistrer.</p>
-    <button id="importBtn" onclick="document.getElementById('importFile').click()">Choisir un fichier</button>
+    <label id="importBtn" class="file-button main">Choisir un fichier<input id="importFile" type="file" accept=".csv,.txt,.xlsx,text/csv"></label>
     <button class="secondary" onclick="downloadTemplate()">Télécharger un modèle</button>
-    <input id="importFile" class="hidden" type="file" accept=".csv,.txt,.xlsx,text/csv">
     <div id="importMessage" class="message" role="status"></div>
     <div id="importPreview"></div>
    </div>
@@ -701,6 +715,7 @@ async function selectCave(cave){
  await loadCaveDashboard();
 }
 function backToCaves(){
+ stopCamera();
  selectedCave=null;historyBottleId=null;currentMovements=[];closeWineForm();closeLotForm();closeBottleForm();closeLocationForm();closeZoneForm();closeTastingForm();closeExpenseForm();closeRackForm();
  document.getElementById("caveWorkspace").classList.add("hidden");
  document.getElementById("caveSelection").classList.remove("hidden");
@@ -1766,6 +1781,69 @@ async function exportBackup(){
 }
 
 // ==========================================
+// CAMÉRA DANS LA PAGE
+// ==========================================
+let cameraStream=null,cameraRun=0,cameraDevices=[];
+function cameraError(error){
+ const other=" Tu peux aussi utiliser « Choisir ou prendre une photo ».";
+ if(!window.isSecureContext)return "La caméra ne fonctionne que sur une adresse en https://."+other;
+ if(!navigator.mediaDevices?.getUserMedia)return "Ce navigateur ne permet pas d'ouvrir la caméra ici. Essaie avec Chrome ou Safari."+other;
+ switch(error?.name){
+  case "NotAllowedError":return "L'accès à la caméra est refusé. "+(/iPhone|iPad/.test(navigator.userAgent)?"Sur iPhone, ouvre Réglages > Apps > Safari > Appareil photo et choisis « Autoriser » ou « Demander ». Avec un autre navigateur, ouvre Réglages > Apps > son nom et active Appareil photo. Recharge ensuite la page.":"Autorise la caméra pour ce site dans les réglages du navigateur (icône à gauche de l'adresse), puis réessaie. Sur téléphone, vérifie aussi que le navigateur a le droit d'utiliser l'appareil photo.")+other;
+  case "NotFoundError":case "OverconstrainedError":return "Aucune caméra trouvée sur cet appareil."+other;
+  case "NotReadableError":case "AbortError":return "La caméra est déjà utilisée par une autre application. Ferme-la, puis réessaie."+other;
+ }
+ return "La caméra n'a pas pu s'ouvrir."+other;
+}
+function stopCamera(){
+ cameraRun++;cameraStream?.getTracks().forEach(track=>track.stop());cameraStream=null;
+ document.getElementById("cameraVideo").srcObject=null;
+ document.getElementById("cameraBox").classList.add("hidden");document.getElementById("scanCameraBtn").disabled=false;
+}
+async function openCamera(deviceId=null){
+ stopCamera();scanRun++;setScanBusy(false);
+ const run=cameraRun,button=document.getElementById("scanCameraBtn"),video=document.getElementById("cameraVideo");
+ renderScanResults([]);["scanPreview","scanTextBox"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ if(!navigator.mediaDevices?.getUserMedia){showMessage("scanMessage",cameraError(),"error");return}
+ button.disabled=true;document.getElementById("scan").scrollIntoView({block:"start"});
+ showMessage("scanMessage","Ouverture de la caméra... Si le navigateur le demande, touche « Autoriser ».");
+ try{
+  const size={width:{ideal:1920},height:{ideal:1080}};
+  const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:deviceId?{deviceId:{exact:deviceId},...size}:{facingMode:{ideal:"environment"},...size}});
+  if(run!==cameraRun){stream.getTracks().forEach(track=>track.stop());return} // écran quitté entre-temps
+  cameraStream=stream;const track=stream.getVideoTracks()[0];
+  track.addEventListener("ended",()=>{if(cameraStream===stream){stopCamera();showMessage("scanMessage","La caméra s'est arrêtée. Rouvre-la pour continuer.","error")}});
+  if(track.getCapabilities?.().focusMode?.includes("continuous"))track.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});
+  document.getElementById("cameraBox").classList.remove("hidden");
+  video.srcObject=stream;await video.play().catch(error=>console.warn(error)); // un refus de lecture automatique n'est pas un refus de la caméra
+  if(run!==cameraRun)return;
+  cameraDevices=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==="videoinput"&&d.deviceId);
+  if(run!==cameraRun)return;
+  document.getElementById("cameraSwitchBtn").classList.toggle("hidden",cameraDevices.length<2);
+  showMessage("scanMessage","Cadre l'étiquette de près, attends que l'image soit nette, puis touche « Lire l'étiquette ».");
+  document.getElementById("cameraBox").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){
+  if(run!==cameraRun)return;
+  console.warn(error);stopCamera();showMessage("scanMessage",cameraError(error),"error");
+ }
+ if(run===cameraRun)button.disabled=false;
+}
+function switchCamera(){
+ const current=cameraStream?.getVideoTracks()[0]?.getSettings().deviceId,index=cameraDevices.findIndex(d=>d.deviceId===current);
+ openCamera(cameraDevices[(index+1)%cameraDevices.length]?.deviceId);
+}
+function captureLabel(){
+ const video=document.getElementById("cameraVideo");
+ if(!cameraStream||!video.videoWidth){showMessage("scanMessage","L'image n'est pas encore prête. Attends une seconde, puis réessaie.");return}
+ const ratio=Math.min(1,1800/Math.max(video.videoWidth,video.videoHeight)),canvas=document.createElement("canvas");
+ canvas.width=Math.round(video.videoWidth*ratio);canvas.height=Math.round(video.videoHeight*ratio);
+ canvas.getContext("2d",{willReadFrequently:true}).drawImage(video,0,0,canvas.width,canvas.height);
+ stopCamera();scanLabel(canvas);
+}
+function cancelCamera(){stopCamera();showMessage("scanMessage","")}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cameraStream)cancelCamera()});
+
+// ==========================================
 // SCANNER UNE ÉTIQUETTE
 // ==========================================
 // Lecture du texte dans le navigateur avec Tesseract.js (gratuit, sans clé),
@@ -1855,7 +1933,7 @@ function drinkWine(wine){
  showTab("tastings",tabButton("tastings"));openTastingForm(null,lot,wine);
 }
 function searchWines(){
- scanRun++;setScanBusy(false);showMessage("scanMessage","");
+ stopCamera(); scanRun++;setScanBusy(false);showMessage("scanMessage","");
  const words=normalizeText(document.getElementById("scanSearch").value).split(" ").filter(Boolean);
  if(!words.length){renderScanResults([]);return}
  const matches=currentWines.filter(w=>{
@@ -1866,12 +1944,16 @@ function searchWines(){
  if(!matches.length)showMessage("scanMessage","Aucun vin de cette cave ne correspond.");
 }
 function openScan(){
- scanRun++;setScanBusy(false);
+ stopCamera(); scanRun++;setScanBusy(false);
  document.getElementById("scanSearch").value="";document.getElementById("scanMessage").textContent="";
  ["scanPreview","scanTextBox"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  renderScanResults([]);showTab("scan",null);
+ openCamera(); // un seul toucher suffit pour scanner
 }
-function setScanBusy(busy){["scanCameraBtn","scanGalleryBtn"].forEach(id=>document.getElementById(id).disabled=busy)}
+function setFileButton(id,busy){
+ const label=document.getElementById(id);label.classList.toggle("busy",busy);label.querySelector("input").disabled=busy;
+}
+function setScanBusy(busy){document.getElementById("scanCameraBtn").disabled=busy;setFileButton("scanGalleryBtn",busy)}
 function getOcrWorker(){
  ocrWorkerPromise??=(async()=>{
   await loadScript(OCR_URL,()=>window.Tesseract);
@@ -1880,6 +1962,7 @@ function getOcrWorker(){
  return ocrWorkerPromise;
 }
 async function loadScanImage(file){
+ if(file instanceof HTMLCanvasElement)return file; // image déjà prise par la caméra de la page
  const url=URL.createObjectURL(file);
  try{
   const image=new Image();
@@ -1941,9 +2024,9 @@ async function scanLabel(file){
   if(active())showMessage("scanMessage","Lecture impossible : "+frError(error)+". Tu peux chercher le vin par son nom.","error");
  }finally{if(active()){setScanBusy(false);document.getElementById("scanMessage").scrollIntoView({behavior:"smooth",block:"start"})}}
 }
-["scanCamera","scanGallery"].forEach(id=>document.getElementById(id).addEventListener("change",e=>{
- const file=e.target.files[0];e.target.value="";if(file)scanLabel(file);
-}));
+document.getElementById("scanGallery").addEventListener("change",e=>{
+ const file=e.target.files[0];e.target.value="";if(file){stopCamera();scanLabel(file)}
+});
 
 // ==========================================
 // PLAN DE RANGEMENT
@@ -2191,8 +2274,8 @@ function readImport(table){
  return {rows,errors};
 }
 async function openImport(file){
- const button=document.getElementById("importBtn"),preview=document.getElementById("importPreview");
- importRows=[];preview.innerHTML="";button.disabled=true;showMessage("importMessage","Lecture du fichier...");
+ const preview=document.getElementById("importPreview");
+ importRows=[];preview.innerHTML="";setFileButton("importBtn",true);showMessage("importMessage","Lecture du fichier...");
  try{
   await loadWines();await loadLots();await loadBottles();
   let table;
@@ -2212,7 +2295,7 @@ async function openImport(file){
   preview.innerHTML=(errors.length?'<div class="error">'+errors.length+" ligne(s) ignorée(s) :<br>"+errors.slice(0,10).map(escapeHTML).join("<br>")+(errors.length>10?"<br>…":"")+'</div>':"")+(rows.length?'<div class="plan-scroll"><table class="data"><thead><tr><th>Vin</th><th>Millésime</th><th>Quantité</th><th>Prix</th><th>Achat</th><th>Emplacement</th></tr></thead><tbody>'+rows.slice(0,50).map(r=>'<tr><td>'+escapeHTML([r.wine.nom,r.wine.domaine].filter(Boolean).join(", "))+(r.duplicate?' <span class="pill">Déjà présent ?</span>':"")+'</td><td>'+escapeHTML(r.wine.millesime??"—")+'</td><td>'+r.lot.quantite+'</td><td>'+escapeHTML(euro(r.lot.prix_unitaire))+'</td><td>'+escapeHTML(formatDate(r.lot.date_achat))+'</td><td>'+escapeHTML(r.place||"—")+'</td></tr>').join("")+'</tbody></table></div>'+(rows.length>50?'<p class="muted">Aperçu des 50 premiers lots sur '+rows.length+'.</p>':"")+(duplicates?'<label class="check"><input id="importSkip" type="checkbox" checked onchange="updateImportButton()"> Ignorer les '+duplicates+' lot(s) qui semblent déjà présents</label>':"")+'<button id="confirmImportBtn" onclick="confirmImport()"></button>':"");
   if(rows.length)updateImportButton();
  }catch(error){showMessage("importMessage","Import impossible : "+frError(error)+".","error")}
- button.disabled=false;
+ setFileButton("importBtn",false);
 }
 function rowsToImport(){return importRows.filter(r=>!(r.duplicate&&document.getElementById("importSkip")?.checked))}
 function updateImportButton(){
@@ -2280,6 +2363,7 @@ async function refreshCave(){
  await loadWines();await loadLots();await loadBottles();await loadTastings();await loadExpenses();await loadCaveDashboard();
 }
 function showTab(id,button){
+ if(id!=="scan")stopCamera();
  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
  document.querySelectorAll(".tabs button").forEach(el=>el.classList.remove("active"));
@@ -2293,6 +2377,7 @@ function showTab(id,button){
  if(id==="settings")fillSettings();
 }
 function showDefaultTab(){
+ stopCamera();
  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
  document.getElementById("dashboard").classList.remove("hidden");
  document.querySelectorAll(".tabs button").forEach(el=>el.classList.remove("active"));
@@ -2305,7 +2390,7 @@ function showDefaultTab(){
 async function logout(){
  const {error}=await db.auth.signOut();
  if(error){alert(frError(error));return}
- currentUser=null;selectedCave=null;
+ currentUser=null;selectedCave=null;stopCamera();
  closeWineForm();closeLotForm();closeBottleForm();closeLocationForm();closeZoneForm();closeTastingForm();closeExpenseForm();closeRackForm();
  document.getElementById("app").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
